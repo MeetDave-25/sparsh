@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { createElement, useState } from 'react';
 import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -10,6 +10,7 @@ import { CheckCircle, Loader, MessageCircle, ChevronRight, ChevronLeft } from 'l
 import { getWhatsAppURL } from '@/lib/whatsapp';
 import { useSite } from '@/components/layout/SiteProvider';
 import { getMascot, mascotForCategory } from '@/lib/mascots';
+import { categoryIcon } from '@/lib/icons';
 import styles from './CustomizePage.module.css';
 
 type Category = 'candles' | 'resin' | 'jewelry' | 'crafts' | 'hampers' | 'clay' | 'concrete' | 'pipe-cleaner';
@@ -93,6 +94,12 @@ const craftItems = ['Greeting Card', 'Bookmark', 'Journal', 'Gift Tag Set'];
 const craftAccents = ['Pressed Flowers', 'Hand Lettering', 'Gold Foil', 'Plain'];
 const hamperSizes = ['Petite', 'Classic', 'Grand'];
 const hamperOccasions = ['Birthday', 'Anniversary', 'Diwali', 'Wedding', 'Thank You', 'Housewarming'];
+
+function CatGlyph({ id }: { id: string }) {
+  // createElement, not <Icon/>: rendering a capitalised local binding reads as
+  // defining a component during render, which the compiler rejects.
+  return createElement(categoryIcon(id), { size: 26, strokeWidth: 1.6 });
+}
 
 export default function CustomizePageClient() {
   const [step, setStep] = useState(1);
@@ -384,7 +391,7 @@ export default function CustomizePageClient() {
                         style={{ ['--cat-color' as string]: catMascot?.palette.base }}
                         id={`select-cat-${cat.id}`}
                       >
-                        <span className={styles.catEmoji}>{cat.emoji}</span>
+                        <span className={styles.catEmoji} aria-hidden><CatGlyph id={cat.id} /></span>
                         <span className={styles.catName}>{cat.name}</span>
                         <span className={styles.catDesc}>{cat.desc}</span>
                       </button>

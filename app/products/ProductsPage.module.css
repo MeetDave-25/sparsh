@@ -106,6 +106,18 @@
   position: relative;
 }
 
+/* Line glyphs rather than emoji, matching every other section. */
+.catPillIcon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--cat-color, currentColor);
+}
+
+.catPillActive .catPillIcon {
+  color: inherit;
+}
+
 .rightFilters {
   display: flex;
   gap: var(--space-sm);

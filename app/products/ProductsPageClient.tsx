@@ -1,16 +1,23 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { createElement, useState, useMemo } from 'react';
 import Link from 'next/link';
 import ProductImage from '@/components/product/ProductImage';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import Reveal from '@/components/motion/Reveal';
 import TiltCard from '@/components/motion/TiltCard';
 import { CATEGORY_LIST, mascotForCategory } from '@/lib/mascots';
+import { categoryIcon } from '@/lib/icons';
 import styles from './ProductsPage.module.css';
 
-const categories = [{ id: 'all', label: 'All Products', emoji: '✨' }, ...CATEGORY_LIST];
+const categories = [{ id: 'all', label: 'All Products' }, ...CATEGORY_LIST];
+
+function CatGlyph({ id }: { id: string }) {
+  // createElement, not <Icon/>: rendering a capitalised local binding reads as
+  // defining a component during render, which the compiler rejects.
+  return createElement(id === 'all' ? Sparkles : categoryIcon(id), { size: 15, strokeWidth: 1.9 });
+}
 
 /** The maker's colour for a pill/card, falling back to the shop's own gold. */
 function categoryColor(category: string): string {
@@ -82,7 +89,9 @@ export default function ProductsPageClient({ initialProducts }: { initialProduct
                 {activeCategory === cat.id && (
                   <motion.span layoutId="shopCategory" className={styles.catPillBg} transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
                 )}
-                <span className={styles.catPillLabel}>{cat.emoji}</span>
+                <span className={styles.catPillIcon} aria-hidden>
+                  <CatGlyph id={cat.id} />
+                </span>
                 <span className={styles.catPillLabel}>{cat.label}</span>
               </button>
             ))}
