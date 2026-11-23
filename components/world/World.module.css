@@ -1,0 +1,649 @@
+/* Every colour below comes from the maker's palette, set on the page root:
+   --w-base (the saturated panel), --w-tint (the giant word), --w-soft (pastel),
+   --w-ink (text on base) and --w-deep (dark shade of the same hue). */
+
+.world {
+  --gold: #d4a94f;
+  --gold-soft: #ecd08a;
+  background: var(--w-wash);
+  color: var(--w-deep);
+  overflow-x: clip;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  min-height: calc(100svh - var(--site-header, 7rem));
+  display: flex;
+  align-items: center;
+  padding: clamp(4.5rem, 9vh, 5.5rem) 1.25rem clamp(2.5rem, 6vh, 4rem);
+  background: var(--w-base);
+  overflow: hidden;
+}
+
+/* Sized off its own length so a long word still fits across the page. */
+.heroWord {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-display), var(--font-serif);
+  font-size: min(clamp(4rem, 20vw, 17rem), calc(185vw / var(--chars, 7)));
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.24);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 3rem);
+  align-items: center;
+  grid-template-columns: 1fr;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  order: 2;
+  color: #fff;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  transition: color 250ms ease;
+}
+
+.back:hover {
+  color: #fff;
+}
+
+/* The tilted label, like a flag stitched onto the panel. */
+.flag {
+  margin: 0;
+  padding: 0.5rem 1.1rem;
+  background: rgba(255, 255, 255, 0.22);
+  border: 0;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  rotate: -2deg;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display), var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 6vw, 4.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  max-width: 15ch;
+}
+
+.heroIntro {
+  margin: 0;
+  max-width: 46ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.94rem, 2.4vw, 1.06rem);
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.primaryBtn,
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 250ms ease, background 250ms ease;
+}
+
+.primaryBtn {
+  background: #fff;
+  color: var(--w-deep);
+  border: 1px solid transparent;
+}
+
+.primaryBtn:hover {
+  transform: translateY(-2px);
+}
+
+.ghostBtn {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.ghostBtn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.signature {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-script), cursive;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* The maker's colour arrives as light, not as a painted panel. */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 12%;
+  width: min(46rem, 70vw);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 66%);
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+.heroArt {
+  order: 1;
+  justify-self: center;
+  display: flex;
+  justify-content: center;
+  width: min(72vw, 23rem);
+  will-change: transform;
+}
+
+/* Kept inside the viewport so the maker is never cropped at the knees. */
+.heroArtImg {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 62svh;
+  display: block;
+  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.32));
+}
+
+/* ---------- shared section furniture ---------- */
+
+.sectionHead {
+  text-align: center;
+  margin-bottom: clamp(2rem, 5vw, 3.25rem);
+}
+
+.eyebrow {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display), var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 5.5vw, 3.4rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: var(--w-deep);
+}
+
+/* ---------- story: the maker stays, the steps scroll ---------- */
+
+.story {
+  position: relative;
+  padding: clamp(3.5rem, 9vh, 5.5rem) 1.25rem clamp(3.5rem, 9vh, 5.5rem);
+  background: var(--w-soft);
+  color: var(--w-deep);
+}
+
+.storyInner {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.storySticky {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.storyTitle {
+  margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 5vw, 2.9rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--w-deep);
+}
+
+/* The maker stands in their own pool of light instead of floating. */
+.storyFigure {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-self: center;
+  width: 100%;
+  padding-bottom: 1.5rem;
+}
+
+.storyFigure::before {
+  content: '';
+  position: absolute;
+  inset: 8% 6% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--w-glow) 30%, transparent) 0%, transparent 68%);
+  filter: blur(26px);
+}
+
+/* The shadow it casts on the floor of the section. */
+.storyFigure::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  translate: -50% 0;
+  width: 62%;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--w-deep) 35%, transparent) 0%, transparent 70%);
+}
+
+.storyArt {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 38svh;
+}
+
+.storyQuote {
+  margin: 0;
+  align-self: center;
+  font-family: var(--font-script), cursive;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1;
+  color: var(--w-base);
+}
+
+/* A rail the steps hang off, with a lamp at each one. It fades out at both
+   ends rather than stopping dead. */
+.steps {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.steps::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--gold) 26%, transparent) 8%,
+    color-mix(in srgb, var(--gold) 26%, transparent) 78%,
+    transparent 100%
+  );
+}
+
+.step {
+  position: relative;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * clamp(1.75rem, 4vw, 2.75rem));
+  top: clamp(2.4rem, 5vw, 3rem);
+  translate: -50% 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--w-base);
+  box-shadow: 0 0 0 5px var(--w-soft), 0 0 14px color-mix(in srgb, var(--w-glow) 70%, transparent);
+}
+
+.stepInner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  padding: clamp(1.75rem, 4vw, 2.5rem) 0;
+}
+
+.stepNum {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 0.9;
+  color: color-mix(in srgb, var(--w-base) 70%, transparent);
+}
+
+.stepTitle {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 3.2vw, 1.75rem);
+  line-height: 1.15;
+  color: var(--w-deep);
+}
+
+.stepBody {
+  margin: 0;
+  max-width: 52ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--w-deep) 65%, transparent);
+}
+
+/* ---------- collection ---------- */
+
+.collection {
+  padding: clamp(3.5rem, 10vh, 7rem) 1.25rem;
+  background: var(--w-wash);
+}
+
+.grid {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(0.9rem, 2.5vw, 1.75rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.7rem 1.2rem;
+  border-radius: 1.1rem;
+  background: var(--w-soft);
+  border: 1px solid color-mix(in srgb, var(--w-deep) 10%, transparent);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+}
+
+.cardMedia {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  background: var(--w-deep);
+  margin-bottom: 0.6rem;
+}
+
+.cardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardName {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--w-deep);
+}
+
+.cardDesc {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--w-deep) 58%, transparent);
+}
+
+.cardPrice {
+  margin-top: 0.3rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.86rem;
+  color: var(--w-base);
+}
+
+.emptyCard {
+  width: min(42rem, 100%);
+  margin-inline: auto;
+  text-align: center;
+  padding: clamp(2rem, 6vw, 3.25rem);
+  border-radius: 1.5rem;
+  border: 2px dashed color-mix(in srgb, var(--w-base) 40%, transparent);
+  background: var(--w-soft);
+}
+
+.emptyCard .primaryBtn {
+  background: var(--gold);
+  color: #140d06;
+}
+
+.emptyBody {
+  margin: 0 auto 1.5rem;
+  max-width: 44ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--w-deep) 68%, transparent);
+}
+
+/* ---------- invite ---------- */
+
+.invite {
+  position: relative;
+  padding: clamp(4rem, 12vh, 8rem) 1.25rem;
+  background: var(--w-deep);
+  color: var(--w-ink);
+  text-align: center;
+}
+
+.invite .eyebrow {
+  color: color-mix(in srgb, var(--w-ink) 70%, transparent);
+}
+
+.invite .primaryBtn {
+  background: var(--gold);
+  color: #140d06;
+}
+
+.invite .ghostBtn {
+  border-color: color-mix(in srgb, var(--w-ink) 45%, transparent);
+  color: var(--w-ink);
+}
+
+.invite .ghostBtn:hover {
+  background: color-mix(in srgb, var(--w-ink) 14%, transparent);
+}
+
+.inviteInner {
+  position: relative;
+  width: min(48rem, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.inviteTitle {
+  margin: 0 0 1rem;
+  font-family: var(--font-display), var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--w-ink);
+}
+
+.inviteBody {
+  margin: 0 0 1.75rem;
+  max-width: 48ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--w-ink) 82%, transparent);
+}
+
+/* ---------- siblings ---------- */
+
+.siblings {
+  padding: clamp(3rem, 8vh, 5.5rem) 1.25rem clamp(4rem, 10vh, 6rem);
+  background: var(--w-soft);
+}
+
+.siblingRow {
+  width: min(1100px, 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.sibling {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.75rem 0.5rem 1rem;
+  border-radius: 1.1rem;
+  text-decoration: none;
+  color: inherit;
+  transition: background 300ms ease, transform 300ms ease;
+}
+
+.sibling:hover {
+  transform: translateY(-5px);
+  background: color-mix(in srgb, var(--sib) 16%, transparent);
+}
+
+.siblingArt {
+  width: 100%;
+  max-width: 8rem;
+  /* A fixed box so the names below line up across different silhouettes. */
+  height: clamp(5rem, 11vw, 7.5rem);
+  object-fit: contain;
+}
+
+.siblingName {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--w-deep);
+}
+
+.siblingCraft {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sib);
+  text-align: center;
+}
+
+/* ---------- desktop ---------- */
+
+@media (min-width: 900px) {
+  .heroInner {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+
+  .heroText {
+    order: 1;
+  }
+
+  .heroArt {
+    order: 2;
+    width: min(32vw, 29rem);
+  }
+
+  /* Shifted behind the maker so the copy column stays clean. */
+  .heroWord {
+    left: 62%;
+  }
+
+  .storyInner {
+    grid-template-columns: 0.85fr 1.15fr;
+    align-items: start;
+  }
+
+  .storySticky {
+    position: sticky;
+    top: 7rem;
+  }
+
+  /* Enough travel that the maker stays put while the steps move past. */
+  .stepInner {
+    padding-block: clamp(2.5rem, 7vh, 4.5rem);
+  }
+}
+
+/* On phones the maker sits above the copy, so the word belongs up there too. */
+@media (max-width: 899px) {
+  .heroWord {
+    top: 32%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .sibling,
+  .primaryBtn,
+  .ghostBtn {
+    transition: none;
+  }
+}

@@ -38,6 +38,12 @@
   /* Typography */
   --font-heading: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
+  /* The .lux homepage redeclares these; they live here so pages outside it
+     (the maker panels, the worlds) can use them too. */
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-script: var(--font-italianno), cursive;
+  --font-sans: var(--font-jost), 'DM Sans', system-ui, sans-serif;
+  --font-display: var(--font-anton), 'Arial Narrow', Impact, sans-serif;
 
   /* Border Radius */
   --radius-sm: 8px;

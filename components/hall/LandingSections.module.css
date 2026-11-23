@@ -1,0 +1,663 @@
+/* The landing page's own sections, between the maker panels. Bright and warm,
+   with the ticker kept as the one dark accent strip. */
+.ticker,
+.why,
+.arc,
+.voices,
+.journal {
+  --gold: #bb8a35;
+  --gold-soft: #8a6422;
+  --ink: #2b1b12;
+  /* Bolder, honey-gold tones — the studio's own colour, not washed-out cream. */
+  --paper: #f8e4bf;
+  --paper-2: #f3d7a1;
+  --night: #241509;
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ---------- promises ticker ---------- */
+
+.ticker {
+  overflow: hidden;
+  padding: 0.9rem 0;
+  background: var(--night);
+  border-block: 1px solid rgba(212, 169, 79, 0.25);
+}
+
+.tickerTrack {
+  display: flex;
+  width: max-content;
+  animation: slide 38s linear infinite;
+}
+
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.tickerItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.75rem;
+  padding-right: 1.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(251, 245, 236, 0.82);
+}
+
+.tickerDot {
+  font-style: normal;
+  color: var(--gold);
+}
+
+/* ---------- why it takes as long as it does ---------- */
+
+/* Hard colour-blocking rather than one flat wash: the claim sits in a
+   saturated night panel, the reasons on paper beside it. */
+.why {
+  position: relative;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* A warm glow instead of flat colour, echoing the maker panels above it. */
+.why::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  translate: -50% 0;
+  width: min(60rem, 90vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 180, 90, 0.35) 0%, transparent 68%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.whyInner {
+  width: 100%;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.whySticky {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: clamp(3rem, 8vh, 5rem) clamp(1.5rem, 5vw, 4rem);
+  background: linear-gradient(165deg, #46211c 0%, var(--night) 100%);
+  color: #fdf1ee;
+  overflow: hidden;
+}
+
+/* A soft ember behind the claim, so the panel is not a flat rectangle. */
+.whySticky::before {
+  content: '';
+  position: absolute;
+  top: -22%;
+  right: -16%;
+  width: 26rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 160, 75, 0.32) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.whySticky > * {
+  position: relative;
+  z-index: 1;
+}
+
+.whyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: #fdf1ee;
+}
+
+.whyTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f0c98a;
+  border-color: rgba(240, 201, 138, 0.45);
+}
+
+.whyLead {
+  margin: 0;
+  max-width: 40ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: rgba(253, 241, 238, 0.76);
+}
+
+.facts {
+  list-style: none;
+  margin: 0;
+  padding: clamp(2.5rem, 7vh, 4.5rem) clamp(1.5rem, 5vw, 4rem);
+}
+
+.fact {
+  border-top: 1px solid rgba(43, 27, 18, 0.1);
+}
+
+.fact:first-child {
+  border-top: 0;
+}
+
+.factInner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  padding: clamp(1.5rem, 3.5vw, 2.25rem) 0;
+}
+
+/* Each reason borrows its maker's own colour via --fact-color. */
+.factIcon {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--fact-color, var(--gold)) 50%, transparent);
+  background: color-mix(in srgb, var(--fact-color, var(--gold)) 16%, transparent);
+  color: var(--fact-color, var(--gold-soft));
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fact:hover .factIcon {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.factTitle {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.factBody {
+  margin: 0;
+  max-width: 52ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.96rem;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+
+/* ---------- what people say ---------- */
+
+/* Blush pink, like the reference's testimonial intro — sampled straight off
+   their screenshot (#E3A898), the same family as the hero. */
+.voicesScroller {
+  --blush: #f3cdc8;
+  --blush-deep: #e9b7b1;
+  --maroon: #902020;
+  --maroon-deep: #6e1818;
+  position: relative;
+  /* Short on purpose: the cards pile up in one place rather than each one
+     needing its own screen of scrolling. */
+  height: 230svh;
+}
+
+.voices {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1rem, 3vh, 2rem) 1.25rem clamp(3rem, 7vh, 5rem);
+  background: linear-gradient(180deg, var(--blush) 0%, var(--blush-deep) 100%);
+  color: var(--ink);
+  /* Horizontal mascot bleed is already clipped by main's overflow-x:clip —
+     hiding overflow here as well was cropping the content vertically on
+     short viewports (cutting the tab and card off at the top). */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* ---------- the ribbon banner ---------- */
+
+/* Full-width strip — the section's overflow:hidden clips any mascot overflow */
+.ribbonWrap {
+  position: relative;
+  /* Bleed past the section padding so the band truly goes edge to edge */
+  width: calc(100% + 2.5rem);
+  margin: 0 -1.25rem clamp(1.25rem, 3.5vh, 2rem);
+}
+
+.arcSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.arcText {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  fill: var(--maroon);
+}
+
+/* Mascots stand at the outer edges: big, with lower body overlapping the band,
+   upper body peeking above it. The section's overflow:hidden crops anything
+   that falls off the viewport edge. */
+.ribbonMascot {
+  position: absolute;
+  /* Bottom of image aligns with the bottom of the SVG (the ribbon is near top of SVG) */
+  bottom: 0;
+  width: clamp(9rem, 18vw, 14rem);
+  height: auto;
+  /* Sit above the SVG band */
+  z-index: 2;
+  filter: drop-shadow(0 16px 24px rgba(110, 24, 24, 0.28));
+}
+
+.ribbonLeft {
+  left: -0.5rem;
+  rotate: -5deg;
+  /* Shift mascot downward so only the upper body peeks above the band */
+  transform: translateY(28%);
+}
+
+.ribbonRight {
+  right: -0.5rem;
+  rotate: 5deg;
+  /* Mirror to face inward */
+  scale: -1 1;
+  transform: translateY(28%);
+}
+
+.voicesHead {
+  position: relative;
+  text-align: center;
+}
+
+/* The shared .eyebrow is gold-on-cream; here it needs to read on pink. */
+.voicesHead .eyebrow {
+  color: #fdf1ee;
+  opacity: 0.8;
+}
+
+/* Reads on the blush testimonial ground and the sand journal ground alike —
+   the old near-white sat at about 1.1:1 on both, so neither heading showed. */
+.voicesTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 5.5vw, 3.2rem);
+  line-height: 1.08;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* The dark maroon stamp under the headline, like their "TESTIMONIALS" button. */
+.voicesTab {
+  display: inline-block;
+  margin-top: 1.1rem;
+  padding: 0.6rem 1.6rem;
+  border-radius: 0.3rem;
+  background: var(--maroon-deep);
+  color: #fdf1ee;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 20px rgba(110, 24, 24, 0.35);
+}
+
+/* ---------- the testimonial deck: one card in normal flow (so it always
+   grows to fit its own text), with two bare slivers of colour behind it
+   standing in for the rest of the stack. ---------- */
+
+.deck {
+  position: relative;
+  width: min(600px, 100%);
+  margin: 0 auto;
+  /* Room above the card for the peeking slivers. */
+  padding-top: 1.5rem;
+}
+
+.deckPeekFar,
+.deckPeekNear {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 2.5rem;
+  border-radius: 1.4rem 1.4rem 0 0;
+  background: var(--card-color);
+}
+
+.deckPeekFar {
+  z-index: 1;
+}
+
+.deckPeekNear {
+  left: 4%;
+  right: 4%;
+  top: 0.7rem;
+  height: 2.5rem;
+  z-index: 2;
+}
+
+.deckCard {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: clamp(1.3rem, 3vw, 1.75rem);
+  border-radius: 1.5rem;
+  background: var(--card-color);
+  color: #fff;
+  box-shadow: 0 24px 46px rgba(36, 21, 9, 0.22);
+}
+
+.deckMark {
+  position: absolute;
+  top: 1.3rem;
+  left: 1.5rem;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.deckRating {
+  position: absolute;
+  top: 1.3rem;
+  right: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.deckText {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.92rem, 2.2vw, 1.05rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.deckWho {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* Clears the quote mark / rating badge sitting above it. */
+  margin-top: 1.9rem;
+}
+
+.deckInitials {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.deckName {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.deckCount {
+  margin: clamp(1.25rem, 4vh, 2.25rem) 0 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.deckTag {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- journal ---------- */
+
+.journal {
+  position: relative;
+  padding: clamp(3.5rem, 9vh, 6rem) 1.25rem clamp(4rem, 10vh, 7rem);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.journal::before {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: -8%;
+  width: min(40rem, 65vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(110, 92, 214, 0.2) 0%, transparent 68%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.journalHead {
+  width: min(1180px, 100%);
+  margin: 0 auto clamp(1.75rem, 4vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.journalAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--gold-soft);
+  border-bottom: 1px solid transparent;
+  transition: border-color 250ms ease;
+}
+
+.journalAll:hover {
+  border-bottom-color: var(--gold);
+}
+
+.journalRow {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(0.9rem, 2.5vw, 1.5rem);
+}
+
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.postMedia {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: #fffaf0;
+  border: 1px solid rgba(43, 27, 18, 0.1);
+  box-shadow: 0 14px 30px rgba(43, 27, 18, 0.08);
+  transition: border-color 300ms ease, transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.post:hover .postMedia {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.postImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.postTag {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.postTitle {
+  margin-top: 0.3rem;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.postExcerpt {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.postMeta {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
+}
+
+@media (min-width: 900px) {
+  .whyInner {
+    grid-template-columns: 0.95fr 1.05fr;
+    align-items: stretch;
+  }
+
+  /* The panel fills its half rather than floating as a card, so the two
+     colours meet on a hard edge down the middle of the page. */
+  .whySticky {
+    justify-content: center;
+    min-height: 100%;
+  }
+}
+
+/* Keep the ribbon, head and deck compact on short phone screens so the
+   whole stack has a better chance of fitting inside 100svh. */
+@media (max-width: 640px) {
+  .ribbonWrap {
+    margin-bottom: clamp(0.6rem, 2vh, 1.1rem);
+  }
+
+  .voicesHead .eyebrow {
+    margin-bottom: 0.3rem;
+  }
+
+  .voicesTab {
+    margin-top: 0.7rem;
+    padding: 0.5rem 1.3rem;
+  }
+
+  .deckCount {
+    margin: clamp(0.6rem, 2.5vh, 1.25rem) 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tickerTrack {
+    animation: none;
+  }
+
+  .postMedia {
+    transition: none;
+  }
+}

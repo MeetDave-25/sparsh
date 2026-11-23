@@ -15,21 +15,27 @@ export default function Navbar() {
   const pathname = usePathname();
   const { activeTheme } = useTheme();
   const { navigation, announcement, features } = useSite();
-  const seasonal = features.seasonalDecor;
+  const plainBackdrop = pathname === '/' || pathname.startsWith('/world/');
+  const seasonal = features.seasonalDecor && !plainBackdrop;
   const navLinks = navigation.links;
   const bannerText = announcement.text || activeTheme.bannerText;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [onDark, setOnDark] = useState(true);
+  const [hidden, setHidden] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
-  const isHome = pathname === '/';
+  const bannerRef = useRef<HTMLDivElement>(null);
+  // The hall, the mascot worlds and the studio page are all dark, full-bleed
+  // scenes, so the bar floats over them instead of sitting on its own colour.
+  const isLux = pathname === '/' || pathname === '/studio' || pathname.startsWith('/world/');
   // Which background the wordmark sits on decides its gold: deep on light, bright on dark.
-  const logoTone = isHome ? (onDark ? 'dark' : 'light') : themeMode(activeTheme);
+  const logoTone = isLux ? (onDark ? 'dark' : 'light') : themeMode(activeTheme);
 
   useEffect(() => {
     let frame = 0;
+    let lastY = window.scrollY;
     const handleScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -38,16 +44,26 @@ export default function Navbar() {
         setScrolled(scrollY > 60);
         setScrollProgress(docHeight > 0 ? (scrollY / docHeight) * 100 : 0);
 
-        // On the homepage the bar is see-through; read what's underneath it
-        // so it can switch between ivory and transparent-on-dark styling.
+        // Reading downwards gives the page the whole screen; the moment you
+        // scroll back up the bar returns, because that is when you want it.
+        const delta = scrollY - lastY;
+        if (Math.abs(delta) > 4) {
+          setHidden(delta > 0 && scrollY > 160);
+          lastY = scrollY;
+        }
+
+        // Read whatever sits under the bar so it can match it — a dark bar over
+        // a light page is what made content bleed through it.
         const nav = navRef.current;
-        if (!isHome || !nav) return;
+        if (!nav) return;
         const rect = nav.getBoundingClientRect();
         const y = rect.top + rect.height / 2;
         const under = document
           .elementsFromPoint(window.innerWidth / 2, y)
           .find((el) => !nav.contains(el) && el.closest('[data-nav]'));
-        setOnDark(under?.closest('[data-nav]')?.getAttribute('data-nav') === 'dark');
+        const marker = under?.closest('[data-nav]')?.getAttribute('data-nav');
+        // No marker underneath means the page's own background, which is dark.
+        setOnDark(marker ? marker === 'dark' : true);
       });
     };
     handleScroll();
@@ -58,7 +74,25 @@ export default function Navbar() {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [isHome]);
+  }, []);
+
+  // The banner and bar sit in normal flow, so full-screen sections need to know
+  // how much room they take before they can fill exactly one screen.
+  useEffect(() => {
+    const update = () => {
+      // Where <main> actually begins: the bar's negative margin on lux pages
+      // means its own height is not what the page loses.
+      const main = document.getElementById('main-content');
+      if (!main) return;
+      const height = main.getBoundingClientRect().top + window.scrollY;
+      document.documentElement.style.setProperty('--site-header', `${Math.max(0, height)}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    if (bannerRef.current) observer.observe(bannerRef.current);
+    if (navRef.current) observer.observe(navRef.current);
+    return () => observer.disconnect();
+  });
 
   useEffect(() => {
     if (menuOpen) {
@@ -84,8 +118,8 @@ export default function Navbar() {
 
       {/* Announcement Banner */}
       {announcement.show && bannerText && (
-        <div className={`${styles.banner} ${isHome ? styles.bannerLux : ''}`}>
-          {isHome && announcement.badge && <span className={styles.bannerBadge}>{announcement.badge}</span>}
+        <div ref={bannerRef} className={`${styles.banner} ${isLux ? styles.bannerLux : ''}`}>
+          {isLux && announcement.badge && <span className={styles.bannerBadge}>{announcement.badge}</span>}
           <p>{bannerText}</p>
         </div>
       )}
@@ -93,7 +127,7 @@ export default function Navbar() {
       {/* Navbar */}
       <nav
         ref={navRef}
-        className={`${styles.navbar} ${scrolled ? styles.scrolled : ''} ${isHome ? styles.lux : ''} ${isHome && onDark ? styles.luxDark : ''}`}
+        className={`${styles.navbar} ${scrolled ? styles.scrolled : ''} ${isLux ? styles.lux : ''} ${isLux && onDark ? styles.luxDark : ''} ${!isLux && !onDark ? styles.onLight : ''} ${hidden && !menuOpen ? styles.hidden : ''}`}
         role="navigation"
         aria-label="Main navigation"
       >
@@ -121,7 +155,7 @@ export default function Navbar() {
           {/* Actions */}
           <div className={styles.actions}>
             {navigation.ctaLabel && (
-              <Link href={navigation.ctaHref || '/customize'} className={`btn btn-primary btn-sm ${isHome ? styles.luxCta : ''}`} id="nav-customize-btn">
+              <Link href={navigation.ctaHref || '/customize'} className={`btn btn-primary btn-sm ${isLux ? styles.luxCta : ''}`} id="nav-customize-btn">
                 {navigation.ctaLabel}
               </Link>
             )}

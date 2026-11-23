@@ -4,7 +4,7 @@ import { getSiteTheme } from "@/lib/siteTheme";
 import { getSiteSettings } from "@/lib/siteContent";
 import { SiteProvider } from "@/components/layout/SiteProvider";
 import { hasDerivedPalette, themeMode, themeStyle } from "@/lib/themes";
-import { Cormorant_Garamond, Italianno, Jost, Mrs_Saint_Delafield } from "next/font/google";
+import { Anton, Cormorant_Garamond, Italianno, Jost, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -27,6 +27,14 @@ const signature = Mrs_Saint_Delafield({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-signature",
+  display: "swap",
+});
+
+// The heavy condensed face used for the giant words on the maker panels.
+const anton = Anton({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-anton",
   display: "swap",
 });
 
@@ -95,7 +103,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${italianno.variable} ${jost.variable} ${signature.variable}`}
+      className={`${cormorant.variable} ${italianno.variable} ${jost.variable} ${signature.variable} ${anton.variable}`}
       data-mode={themeMode(theme)}
       data-season={theme.season}
       data-palette={hasDerivedPalette(theme) ? '' : undefined}

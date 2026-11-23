@@ -1,40 +1,76 @@
 import type { Metadata } from 'next';
-import IntroReveal from '@/components/intro/IntroReveal';
-import ProductJourney from '@/components/home/journey/ProductJourney';
-import BenefitsMarquee from '@/components/home/lux/BenefitsMarquee';
-import CollectionArches from '@/components/home/lux/CollectionArches';
-import MostLoved from '@/components/home/lux/MostLoved';
-import MomentsStrip from '@/components/home/lux/MomentsStrip';
-import MoodSlider from '@/components/home/lux/MoodSlider';
-import MakeItYours from '@/components/home/lux/MakeItYours';
-import GiftBundles from '@/components/home/lux/GiftBundles';
-import WhatPeopleSay from '@/components/home/lux/WhatPeopleSay';
-import BigType from '@/components/home/lux/BigType';
-import { getHomeContent, getSiteSettings } from '@/lib/siteContent';
+import { prisma } from '@/lib/prisma';
+import { MASCOTS } from '@/lib/mascots';
+import { getContent, getHomeContent } from '@/lib/siteContent';
+import LandingHero from '@/components/hall/LandingHero';
+import MascotHall from '@/components/hall/MascotHall';
+import CraftScroll, { type CraftSection } from '@/components/hall/CraftScroll';
+import {
+  JournalTeaser,
+  Ticker,
+  Voices,
+  WhyHandmade,
+} from '@/components/hall/LandingSections';
+
+export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: 'Sparsh Divine Art Studio — Handmade Candles, Resin Art & Jewellery',
+  title: 'Sparsh Divine Art Studio — Handmade Candles, Resin, Clay & More',
   description:
-    'Discover handcrafted candles, resin art, jewellery, stationery & custom gift hampers made with love in India. Custom orders welcome.',
+    'Six makers, six crafts: hand-poured candles, resin art, clay, concrete, pipe cleaner art and bespoke design. Meet them and step into their world.',
 };
 
+/** Up to three pieces per maker, plus a few photos to float around the hero. */
+async function shopContent() {
+  let rows: { id: string; name: string; priceRange: string; images: string[]; category: string }[] = [];
+  try {
+    rows = await prisma.product.findMany({
+      select: { id: true, name: true, priceRange: true, images: true, category: true },
+      orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
+    });
+  } catch (error) {
+    // The landing page still works as an introduction without the shop.
+    console.error('Failed to load products for the landing page', error);
+  }
+
+  const sections: CraftSection[] = MASCOTS.map((m) => ({
+    id: m.id,
+    products: rows
+      .filter((r) => m.categories.includes(r.category.trim().toLowerCase()))
+      .slice(0, 3)
+      .map(({ id, name, priceRange, images }) => ({ id, name, priceRange, images })),
+  }));
+
+  const floaters = rows
+    .map((r) => r.images[0])
+    .filter((src): src is string => Boolean(src))
+    .slice(0, 8);
+
+  return { sections, floaters };
+}
+
 export default async function HomePage() {
-  const [content, site] = await Promise.all([getHomeContent(), getSiteSettings()]);
-  const show = site.homeSections;
+  const [{ sections, floaters }, home, journal] = await Promise.all([
+    shopContent(),
+    getHomeContent(),
+    getContent('journal'),
+  ]);
 
   return (
-    <div className="lux" data-nav="light">
-      {site.features.welcomeScreen && <IntroReveal />}
-      <ProductJourney hero={content.hero} craft={content.craft} scents={content.scents} />
-      {show.marquee && <BenefitsMarquee />}
-      {show.collections && <CollectionArches content={content.categories} />}
-      {show.mostLoved && <MostLoved content={content.featured} scents={content.scents} />}
-      {show.moments && <MomentsStrip />}
-      {show.moodSlider && <MoodSlider />}
-      {show.makeItYours && <MakeItYours content={content.customOrder} />}
-      {show.giftBundles && <GiftBundles />}
-      {show.testimonials && <WhatPeopleSay content={content.testimonials} />}
-      {show.bigType && <BigType />}
-    </div>
+    <>
+      <LandingHero floaters={floaters} />
+      <Ticker />
+      <div id="makers">
+        <MascotHall />
+      </div>
+      <CraftScroll sections={sections} />
+      <WhyHandmade />
+      <Voices
+        eyebrow={home.testimonials.eyebrow}
+        heading={home.testimonials.heading}
+        items={home.testimonials.items}
+      />
+      <JournalTeaser posts={journal.posts.items} />
+    </>
   );
 }

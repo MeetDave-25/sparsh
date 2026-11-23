@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import ImagePicker from './content/ImagePicker';
+import { CATEGORY_OPTIONS } from '@/lib/mascots';
 import styles from './ProductForm.module.css';
 
 type ProductFormData = {
@@ -102,8 +103,16 @@ export default function ProductForm({ initialData, productId }: { initialData?: 
         </div>
         
         <div className={styles.field}>
+          {/* The category decides which mascot's world the product shows up in. */}
           <label>Category</label>
-          <input {...register('category', { required: true })} className={styles.input} />
+          <input {...register('category', { required: true })} className={styles.input} list="category-options" />
+          <datalist id="category-options">
+            {CATEGORY_OPTIONS.map((o) => (
+              <option key={o.category} value={o.category}>
+                {o.mascot} — {o.craft}
+              </option>
+            ))}
+          </datalist>
         </div>
         
         <div className={styles.field}>

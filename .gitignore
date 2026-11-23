@@ -45,3 +45,18 @@ next-env.d.ts
 
 # stray duplicate assets dropped in repo root
 WhatsApp Image*.jpeg
+
+# Reference material — design references and source art the site never loads.
+# Kept on disk, out of git so clones stay small.
+*.mp4
+/Muscut/
+/spa1.jpeg
+/spa2.jpeg
+/spa3.jpeg
+/spa4.jpeg
+/muscut_1.jpeg
+/muscut_2.jpeg
+
+# Throwaway debugging scripts
+/.gallery_check/
+/.scratch_blog_fork/

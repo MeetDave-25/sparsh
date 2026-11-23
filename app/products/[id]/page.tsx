@@ -83,7 +83,7 @@ export default async function ProductDetailPage({ params }: Props) {
               {[
                 { icon: '🖐️', label: '100% Handmade' },
                 { icon: '✨', label: 'Premium Quality' },
-                { icon: '🇮🇳', label: 'Made in India' },
+                { icon: '🪔', label: 'Made in India' },
               ].map((f) => (
                 <StaggerItem key={f.label} className={styles.feature}>
                   <span>{f.icon}</span>

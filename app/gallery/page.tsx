@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import PageHero from '@/components/layout/PageHero';
+import GalleryHero from './GalleryHero';
 import GalleryClient, { type GalleryImage } from './GalleryClient';
 import { prisma } from '@/lib/prisma';
 import { BUILTIN_IMAGES } from '@/lib/builtinImages';
@@ -65,13 +65,7 @@ export default async function GalleryPage() {
 
   return (
     <div className={styles.page}>
-      <PageHero
-        eyebrow={hero.eyebrow}
-        title={hero.title}
-        accent={hero.accent}
-        subtitle={hero.subtitle}
-        compact
-      />
+      <GalleryHero hero={hero} previews={images.slice(0, 3).map((i) => i.url)} />
       <div className="container">
         <GalleryClient images={images} />
       </div>

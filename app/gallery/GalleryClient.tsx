@@ -1,16 +1,107 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import TiltCard from '@/components/motion/TiltCard';
+import ResinFilters from '@/components/gallery/ResinFilters';
 import { isRemoteImage } from '@/lib/homeContent';
+import { mascotForCategory } from '@/lib/mascots';
 import styles from './gallery.module.css';
+
+/** Where on screen the resin surface sits, as a fraction of viewport height. */
+const POUR_LINE = 0.72;
+
+type Cure = 'liquid' | 'setting' | 'set';
+
+/**
+ * Tracks each tile against the resin surface. A tile is still `liquid` well
+ * below the line, `setting` as it approaches, and `set` once it has crossed —
+ * and crossing is permanent, the way curing resin actually behaves.
+ *
+ * Only the handful of tiles near the line carry a displacement filter; cured
+ * ones drop it entirely, which is what keeps a long grid from crawling.
+ */
+function useResinCure(count: number, enabled: boolean) {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [cures, setCures] = useState<Cure[]>([]);
+  const [surfaceOn, setSurfaceOn] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let frame = 0;
+    const read = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const grid = gridRef.current;
+        if (!grid) return;
+        const line = window.innerHeight * POUR_LINE;
+        const tiles = grid.querySelectorAll<HTMLElement>('[data-tile]');
+
+        setCures((prev) => {
+          const next = [...prev];
+          let changed = false;
+          tiles.forEach((el) => {
+            const i = Number(el.dataset.tile);
+            if (next[i] === 'set') return;
+            const top = el.getBoundingClientRect().top;
+            // One viewport of "setting" runway before the surface itself.
+            const state: Cure = top < line ? 'set' : top < line + window.innerHeight * 0.55 ? 'setting' : 'liquid';
+            if (next[i] !== state) {
+              next[i] = state;
+              changed = true;
+            }
+          });
+          return changed ? next : prev;
+        });
+
+        // The surface only belongs on screen while the grid is actually behind it.
+        const box = grid.getBoundingClientRect();
+        setSurfaceOn(box.top < line && box.bottom > line);
+      });
+    };
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
+  }, [count, enabled]);
+
+  // With motion off nothing ever pours, so every tile just reads as already set.
+  const cureAt = (i: number): Cure => (enabled ? cures[i] ?? 'liquid' : 'set');
+
+  return { gridRef, cureAt, surfaceOn: enabled && surfaceOn };
+}
+
+/** The resin meniscus: a fixed, shimmering band the page travels through. */
+function PourSurface({ on }: { on: boolean }) {
+  return (
+    <div className={`${styles.pour} ${on ? styles.pourOn : ''}`} style={{ top: `${POUR_LINE * 100}vh` }} aria-hidden>
+      <div className={styles.pourWave} />
+      <div className={styles.pourSheen} />
+      {[12, 28, 46, 63, 81].map((left, i) => (
+        <span key={left} className={styles.fleck} style={{ left: `${left}%`, animationDelay: `${i * 1.6}s` }} />
+      ))}
+    </div>
+  );
+}
 
 export type GalleryImage = { url: string; caption: string; group: string };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Groups that match a maker's craft get that maker's colour; everything
+ * else (Studio, Stories, …, and the "All" tab) falls back to Coily's
+ * magenta — this page's own accent, not a craft-specific one. */
+const FALLBACK_GROUP_COLOR = '#C94FA6';
+
+function colorForGroup(group: string): string {
+  return mascotForCategory(group)?.palette.base ?? FALLBACK_GROUP_COLOR;
+}
 
 export default function GalleryClient({ images }: { images: GalleryImage[] }) {
   const reduceMotion = useReducedMotion();
@@ -20,6 +111,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
   const [direction, setDirection] = useState(0);
 
   const visible = useMemo(() => (filter === 'All' ? images : images.filter((i) => i.group === filter)), [images, filter]);
+  const { gridRef, cureAt, surfaceOn } = useResinCure(visible.length, !reduceMotion);
 
   const go = useCallback(
     (delta: number) => {
@@ -61,6 +153,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
             role="tab"
             aria-selected={filter === g}
             className={`${styles.filterPill} ${filter === g ? styles.filterActive : ''}`}
+            style={{ ['--group-color' as string]: g === 'All' ? FALLBACK_GROUP_COLOR : colorForGroup(g) }}
             onClick={() => setFilter(g)}
           >
             {filter === g && <motion.span layoutId="galleryFilter" className={styles.filterBg} transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
@@ -69,12 +162,17 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
         ))}
       </div>
 
-      <motion.div layout className={styles.masonryGrid}>
+      <ResinFilters />
+      <PourSurface on={surfaceOn} />
+
+      <motion.div layout className={styles.masonryGrid} ref={gridRef}>
         <AnimatePresence mode="popLayout">
           {visible.map((img, i) => (
             <motion.div
               key={img.url}
               layout
+              data-tile={i}
+              data-cure={cureAt(i)}
               className={`${styles.galleryItem} ${i % 7 === 0 ? styles.feature : ''}`}
               style={{ transformPerspective: 1000 }}
               initial={reduceMotion ? false : { opacity: 0, rotateX: 35, y: 60, scale: 0.92 }}
@@ -84,7 +182,13 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
               transition={{ duration: 0.8, delay: (i % 4) * 0.08, ease: EASE }}
             >
               <TiltCard className={styles.tile} max={8}>
-                <button type="button" className={styles.tileButton} onClick={() => { setDirection(0); setOpen(i); }} aria-label={`View ${img.caption}`}>
+                <button
+                  type="button"
+                  className={styles.tileButton}
+                  style={{ ['--group-color' as string]: colorForGroup(img.group) }}
+                  onClick={() => { setDirection(0); setOpen(i); }}
+                  aria-label={`View ${img.caption}`}
+                >
                   <Image
                     src={img.url}
                     alt={img.caption}
@@ -161,6 +265,9 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
             </div>
 
             <div className={styles.lbCaption} onClick={(e) => e.stopPropagation()}>
+              <span className={styles.lbGroup} style={{ background: colorForGroup(current.group) }}>
+                {current.group}
+              </span>
               <strong>{current.caption}</strong>
               <span>
                 {open + 1} / {visible.length}

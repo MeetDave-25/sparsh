@@ -5,19 +5,17 @@ import Link from 'next/link';
 import ProductImage from '@/components/product/ProductImage';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import PageHero from '@/components/layout/PageHero';
 import Reveal from '@/components/motion/Reveal';
 import TiltCard from '@/components/motion/TiltCard';
+import { CATEGORY_LIST, mascotForCategory } from '@/lib/mascots';
 import styles from './ProductsPage.module.css';
 
-const categories = [
-  { id: 'all', label: 'All Products', emoji: '✨' },
-  { id: 'candles', label: 'Candles', emoji: '🕯️' },
-  { id: 'resin', label: 'Resin Art', emoji: '🌸' },
-  { id: 'jewelry', label: 'Jewellery', emoji: '💎' },
-  { id: 'crafts', label: 'Stationery & Crafts', emoji: '✉️' },
-  { id: 'hampers', label: 'Gift Hampers', emoji: '🎁' },
-];
+const categories = [{ id: 'all', label: 'All Products', emoji: '✨' }, ...CATEGORY_LIST];
+
+/** The maker's colour for a pill/card, falling back to the shop's own gold. */
+function categoryColor(category: string): string {
+  return mascotForCategory(category)?.palette.base ?? '#a9702f';
+}
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -57,15 +55,15 @@ export default function ProductsPageClient({ initialProducts }: { initialProduct
   }, [initialProducts, activeCategory, sortBy, search]);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-nav="light">
       {/* Page Header */}
-      <PageHero
-        eyebrow="Our Collection"
-        title="Shop the"
-        accent="Collection"
-        subtitle="Every piece handcrafted with love. All products can be personalised."
-        compact
-      />
+      <header className={styles.hero}>
+        <p className={styles.heroEyebrow}>Our Collection</p>
+        <h1 className={styles.heroTitle}>
+          Shop the <span className={styles.heroAccent}>Collection</span>
+        </h1>
+        <p className={styles.heroSubtitle}>Every piece handcrafted with love. All products can be personalised.</p>
+      </header>
 
       <div className="container">
         {/* Filters Bar */}
@@ -77,6 +75,7 @@ export default function ProductsPageClient({ initialProducts }: { initialProduct
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
                 className={`${styles.catPill} ${activeCategory === cat.id ? styles.catPillActive : ''}`}
+                style={cat.id === 'all' ? undefined : ({ ['--cat-color' as string]: categoryColor(cat.id) })}
                 id={`filter-cat-${cat.id}`}
                 aria-pressed={activeCategory === cat.id}
               >
@@ -141,7 +140,12 @@ export default function ProductsPageClient({ initialProducts }: { initialProduct
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.7, delay: (i % 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <Link href={`/products/${product.id}`} className={styles.cardLink} id={`product-card-${product.id}`}>
+                  <Link
+                    href={`/products/${product.id}`}
+                    className={styles.cardLink}
+                    id={`product-card-${product.id}`}
+                    style={{ ['--cat-color' as string]: categoryColor(product.category) }}
+                  >
                     <TiltCard className={styles.productCard} max={8}>
                       <div className={styles.imageWrapper}>
                         <ProductImage

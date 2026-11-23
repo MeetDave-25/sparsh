@@ -367,7 +367,11 @@ function starburst(ctx: CanvasRenderingContext2D, r: number, points = 12) {
 export default function SeasonalDecor({ season, decor }: { season: Season; decor?: ThemeDecor }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
-  const inAdmin = usePathname().startsWith('/admin');
+  const pathname = usePathname();
+  // Admin has its own chrome; the maker panels and worlds carry their own
+  // colour story, which marigolds and falling diyas would fight.
+  const inAdmin =
+    pathname.startsWith('/admin') || pathname === '/' || pathname.startsWith('/world/');
 
   useEffect(() => {
     if (reduce || inAdmin) return;

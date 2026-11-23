@@ -155,7 +155,7 @@ export const SITE_DOC: ContentDoc<SiteSettings> = {
       phoneDisplay: '+91 81609 01481',
       whatsappNumber: '918160901481',
       email: 'info@sparshdivineartstudio.com',
-      location: 'India 🇮🇳 — Delivering nationwide',
+      location: 'India — Delivering nationwide',
       hours: 'Mon–Sat, 10am–7pm',
     },
     social: {
@@ -340,7 +340,7 @@ export const ABOUT_DOC: ContentDoc<AboutContent> = {
         { emoji: '🌿', title: 'Natural & Pure', desc: 'We use natural soy wax, cotton wicks, real dried botanicals, and non-toxic materials. What goes into your home should be safe for your family.' },
         { emoji: '💕', title: 'Made with Love', desc: 'Every piece is handcrafted in small batches. We never rush. We believe the love and care we put in can be felt in the final product.' },
         { emoji: '🎨', title: 'Uniquely Yours', desc: 'No two handmade pieces are exactly alike — that’s the beauty of it. When you customize with us, you get something truly one-of-a-kind.' },
-        { emoji: '🇮🇳', title: 'Proudly Indian', desc: 'Inspired by Indian florals, festivals, and traditions. Supporting local artisanship and creating livelihood through craft.' },
+        { emoji: '🪔', title: 'Proudly Indian', desc: 'Inspired by Indian florals, festivals, and traditions. Supporting local artisanship and creating livelihood through craft.' },
       ],
     },
     collections: {

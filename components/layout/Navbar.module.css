@@ -21,23 +21,60 @@
   transition: background 0.4s ease;
 }
 
+/* A floating pill rather than a full-width band: it sits inset from every edge
+   so the page shows around it, which is what stops it reading as a lid. */
 .navbar {
   position: sticky;
-  top: 0;
+  top: var(--nav-inset, 0.7rem);
   z-index: var(--z-sticky);
-  background: rgba(23, 11, 16, 0.75);
+  margin: var(--nav-inset, 0.7rem) clamp(0.6rem, 1.8vw, 1.1rem) 0;
+  border-radius: 1.15rem;
+  background: linear-gradient(180deg, rgba(38, 20, 29, 0.82) 0%, rgba(23, 11, 16, 0.75) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--color-border);
-  transition: all var(--transition-normal);
+  border: 1px solid var(--color-border);
+  /* Explicit properties rather than `all`, so the slide is a cheap transform. */
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), background 300ms ease,
+    border-color 300ms ease, box-shadow 300ms ease;
+  will-change: transform;
 }
 
 [data-mode='light'] .navbar {
-  background: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, rgba(255, 253, 250, 0.92) 0%, rgba(253, 246, 239, 0.85) 100%);
+}
+
+/* Over a light section the bar goes solid ivory, the way the brief specifies —
+   translucent dark over light content made text bleed through and read muddy. */
+.navbar.onLight {
+  background: #fbf6ee;
+  border-color: rgba(212, 169, 79, 0.45);
+  box-shadow: 0 10px 30px -14px rgba(43, 27, 18, 0.35);
+}
+
+.navbar.onLight .navLink {
+  color: #6b5448;
+}
+
+.navbar.onLight .navLink:hover,
+.navbar.onLight .navLink.active {
+  color: #5b1020;
+  background: rgba(212, 169, 79, 0.14);
+}
+
+.navbar.onLight .menuBtn,
+.navbar.onLight .iconBtn {
+  border-color: rgba(42, 26, 20, 0.22);
+  color: #2a1a14;
+}
+
+/* Scrolling down hands the page the whole screen; scrolling up brings it back.
+   The extra inset clears the pill's own top margin so it leaves completely. */
+.navbar.hidden {
+  transform: translateY(calc(-100% - var(--nav-inset, 0.7rem) - 0.5rem));
 }
 
 .navbar.scrolled {
-  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  box-shadow: 0 12px 34px -16px rgba(0, 0, 0, 0.45);
 }
 
 .navInner {
@@ -59,6 +96,12 @@
 .logoMark {
   /* The logo's tall A-stroke would otherwise push the bar taller. */
   margin: -6px 0 -4px;
+  transition: filter var(--transition-fast), transform var(--transition-fast);
+}
+
+.logo:hover .logoMark {
+  transform: scale(1.035);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-accent) 55%, transparent));
 }
 
 .navLinks {
@@ -69,6 +112,7 @@
 }
 
 .navLink {
+  position: relative;
   padding: 8px 14px;
   border-radius: var(--radius-full);
   font-size: 0.875rem;
@@ -79,15 +123,38 @@
   white-space: nowrap;
 }
 
+/* A gold underline that grows from the centre, instead of the pill alone carrying every state. */
+.navLink::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .navLink:hover {
   color: var(--color-primary-dark);
   background: var(--color-bg-alt);
+}
+
+.navLink:hover::after {
+  transform: scaleX(1);
 }
 
 .navLink.active {
   color: var(--color-primary-dark);
   background: var(--color-primary-light);
   font-weight: 600;
+}
+
+.navLink.active::after {
+  transform: scaleX(1);
 }
 
 .actions {
@@ -240,10 +307,11 @@
 }
 
 .lux {
-  /* Lets the hero slide up underneath the see-through bar. */
-  margin-bottom: -72px;
+  /* Lets the hero slide up underneath the floating bar — the pill's own top
+     margin has to come back out of the page too, not just its height. */
+  margin-bottom: calc(-72px - var(--nav-inset, 0.7rem));
   background: rgba(251, 246, 238, 0.9);
-  border-bottom: 1px solid rgba(42, 26, 20, 0.08);
+  border: 1px solid rgba(42, 26, 20, 0.08);
   transition: background 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
@@ -320,7 +388,7 @@
 }
 
 @media (max-width: 480px) {
-  .lux { margin-bottom: -64px; }
+  .lux { margin-bottom: calc(-64px - var(--nav-inset, 0.7rem)); }
   .bannerLux { font-size: 0.64rem; letter-spacing: 0.08em; }
   .bannerBadge { display: none; }
 }

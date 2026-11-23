@@ -1,16 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import PageHero from '@/components/layout/PageHero';
 import TiltCard from '@/components/motion/TiltCard';
+import LivePreview from '@/components/customize/LivePreview';
 import { CheckCircle, Loader, MessageCircle, ChevronRight, ChevronLeft } from 'lucide-react';
 import { getWhatsAppURL } from '@/lib/whatsapp';
 import { useSite } from '@/components/layout/SiteProvider';
+import { getMascot, mascotForCategory } from '@/lib/mascots';
 import styles from './CustomizePage.module.css';
 
-type Category = 'candles' | 'resin' | 'jewelry' | 'crafts' | 'hampers';
+type Category = 'candles' | 'resin' | 'jewelry' | 'crafts' | 'hampers' | 'clay' | 'concrete' | 'pipe-cleaner';
 
 interface FormData {
   // Step 1 - Product
@@ -29,6 +31,23 @@ interface FormData {
   jewelryMetal: string;
   jewelryStone: string;
   jewelryEngraving: string;
+  // Clay options
+  clayForm: string;
+  clayFinish: string;
+  claySize: string;
+  // Concrete options
+  concreteForm: string;
+  concreteFinish: string;
+  concreteTint: string;
+  // Pipe cleaner options
+  pipeForm: string;
+  pipePalette: string;
+  // Stationery & crafts options
+  craftItem: string;
+  craftAccent: string;
+  // Hamper options
+  hamperSize: string;
+  hamperOccasion: string;
   // General
   customNote: string;
   // Step 2 - Personalization
@@ -46,6 +65,9 @@ const categories = [
   { id: 'jewelry', name: 'Jewellery', emoji: '💎', desc: 'Rings, necklaces, bracelets' },
   { id: 'crafts', name: 'Stationery & Crafts', emoji: '✉️', desc: 'Cards, bookmarks, journals' },
   { id: 'hampers', name: 'Gift Hampers', emoji: '🎁', desc: 'Curated sets for any occasion' },
+  { id: 'clay', name: 'Clay Art', emoji: '🏺', desc: 'Pots, planters, terracotta' },
+  { id: 'concrete', name: 'Concrete Art', emoji: '🪨', desc: 'Planters, coasters, trays' },
+  { id: 'pipe-cleaner', name: 'Pipe Cleaner Art', emoji: '🌈', desc: 'Bouquets, toys, decor' },
 ];
 
 const candleScents = ['Rose', 'Lavender', 'Vanilla', 'Jasmine', 'Sandalwood', 'Oud', 'Eucalyptus', 'Chamomile', 'Unscented'];
@@ -57,6 +79,20 @@ const resinShapes = ['Round', 'Heart', 'Rectangle', 'Hexagon', 'Free Form (tray)
 const resinInclusions = ['Dried Roses', 'Lavender', 'Mixed Wildflowers', 'Baby\'s Breath', 'Gold Foil', 'Butterflies', 'Custom'];
 const jewelryMetals = ['Gold Plated', 'Silver Plated', 'Rose Gold Plated'];
 const jewelryStones = ['Rose Quartz', 'Amethyst', 'Clear Quartz', 'Green Aventurine', 'Labradorite', 'Pearl', 'No Stone'];
+// The lists below follow what each maker already says they make in lib/mascots.ts
+// — Rusty's pinch pots and coil vases, Pebble's raw grey and oxide tints, and so on.
+const clayForms = ['Pinch Pot', 'Coil Vase', 'Planter', 'Mug / Cup Set', 'Nameplate', 'Trinket Dish'];
+const clayFinishes = ['Raw Terracotta', 'Glazed Glossy', 'Matte Glaze', 'Hand-painted'];
+const claySizes = ['Small', 'Medium', 'Large'];
+const concreteForms = ['Planter', 'Coaster Set', 'Tray', 'Candle Holder'];
+const concreteFinishes = ['Raw Grey', 'Marbled', 'Oxide-Tinted'];
+const concreteTints = ['Charcoal', 'Sage', 'Terracotta', 'Blush', 'Ochre'];
+const pipeForms = ['Bouquet', 'Keychain', 'Nursery Mobile', 'Animal Figure'];
+const pipePalettes = ['Bright Rainbow', 'Pastel Mix', 'Sunset Warm', 'Ocean Cool', 'Monochrome Pink', 'Forest Greens'];
+const craftItems = ['Greeting Card', 'Bookmark', 'Journal', 'Gift Tag Set'];
+const craftAccents = ['Pressed Flowers', 'Hand Lettering', 'Gold Foil', 'Plain'];
+const hamperSizes = ['Petite', 'Classic', 'Grand'];
+const hamperOccasions = ['Birthday', 'Anniversary', 'Diwali', 'Wedding', 'Thank You', 'Housewarming'];
 
 export default function CustomizePageClient() {
   const [step, setStep] = useState(1);
@@ -94,6 +130,34 @@ export default function CustomizePageClient() {
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>();
   const watchedCategory = watch('category');
 
+  // Watched live so the preview redraws on every option change, not on submit.
+  const previewChoices = {
+    category: selectedCategory,
+    candleScent: watch('candleScent'),
+    candleSize: watch('candleSize'),
+    candleColor: watch('candleColor'),
+    candleWick: watch('candleWick'),
+    resinColor: watch('resinColor'),
+    resinShape: watch('resinShape'),
+    resinInclusions: watch('resinInclusions'),
+    jewelryMetal: watch('jewelryMetal'),
+    jewelryStone: watch('jewelryStone'),
+    jewelryEngraving: watch('jewelryEngraving'),
+    clayForm: watch('clayForm'),
+    clayFinish: watch('clayFinish'),
+    claySize: watch('claySize'),
+    concreteForm: watch('concreteForm'),
+    concreteFinish: watch('concreteFinish'),
+    concreteTint: watch('concreteTint'),
+    pipeForm: watch('pipeForm'),
+    pipePalette: watch('pipePalette'),
+    craftItem: watch('craftItem'),
+    craftAccent: watch('craftAccent'),
+    hamperSize: watch('hamperSize'),
+    hamperOccasion: watch('hamperOccasion'),
+  };
+  const previewAccent = (selectedCategory && mascotForCategory(selectedCategory)?.palette.base) || '#C9803A';
+
   const buildCustomizationSummary = (data: FormData): string => {
     const lines: string[] = [];
     if (data.category === 'candles') {
@@ -109,6 +173,23 @@ export default function CustomizePageClient() {
       if (data.jewelryMetal) lines.push(`Metal Finish: ${data.jewelryMetal}`);
       if (data.jewelryStone) lines.push(`Stone: ${data.jewelryStone}`);
       if (data.jewelryEngraving) lines.push(`Engraving: ${data.jewelryEngraving}`);
+    } else if (data.category === 'clay') {
+      if (data.clayForm) lines.push(`Form: ${data.clayForm}`);
+      if (data.clayFinish) lines.push(`Finish: ${data.clayFinish}`);
+      if (data.claySize) lines.push(`Size: ${data.claySize}`);
+    } else if (data.category === 'concrete') {
+      if (data.concreteForm) lines.push(`Form: ${data.concreteForm}`);
+      if (data.concreteFinish) lines.push(`Finish: ${data.concreteFinish}`);
+      if (data.concreteTint) lines.push(`Tint: ${data.concreteTint}`);
+    } else if (data.category === 'pipe-cleaner') {
+      if (data.pipeForm) lines.push(`Form: ${data.pipeForm}`);
+      if (data.pipePalette) lines.push(`Palette: ${data.pipePalette}`);
+    } else if (data.category === 'crafts') {
+      if (data.craftItem) lines.push(`Item: ${data.craftItem}`);
+      if (data.craftAccent) lines.push(`Accent: ${data.craftAccent}`);
+    } else if (data.category === 'hampers') {
+      if (data.hamperSize) lines.push(`Hamper Size: ${data.hamperSize}`);
+      if (data.hamperOccasion) lines.push(`Occasion: ${data.hamperOccasion}`);
     }
     if (data.customNote) lines.push(`Additional Notes: ${data.customNote}`);
     return lines.join('\n') || 'No specific customizations noted — will discuss via WhatsApp/email.';
@@ -210,19 +291,51 @@ export default function CustomizePageClient() {
     );
   }
 
+  // Olly (design & customisation) is this page's own identity — once a
+  // maker's category is picked, the whole page leans into their colour too.
+  const activeMascot = (selectedCategory && mascotForCategory(selectedCategory)) || getMascot('olly');
+  const heroMascot = activeMascot;
+
   return (
-    <div className={styles.page}>
-      <PageHero
-        eyebrow="Personalized Just For You"
-        title="Create Your"
-        accent="Custom Order"
-        subtitle={
-          <>
-            <em className="hindi-phrase">&ldquo;Bilkul aapke sapnon jaisa&rdquo;</em> — exactly as you imagined. Three quick steps, no payment until we confirm.
-          </>
-        }
-        compact
-      />
+    <div
+      className={styles.page}
+      style={{
+        ['--color-primary' as string]: activeMascot?.palette.base,
+        ['--color-primary-dark' as string]: activeMascot?.palette.deep,
+        ['--color-primary-light' as string]: activeMascot?.palette.tint,
+      }}
+    >
+      <section className={styles.hero} data-nav="light">
+        <div className={styles.heroInner}>
+          <p className={styles.heroEyebrow}>Personalized Just For You</p>
+          <h1 className={styles.heroTitle}>Create Your Custom Order</h1>
+          <p className={styles.heroSub}>
+            <em>&ldquo;Bilkul aapke sapnon jaisa&rdquo;</em> — exactly as you imagined. Three quick steps, no payment until we confirm.
+          </p>
+        </div>
+
+        {heroMascot && (
+          <motion.div
+            key={heroMascot.id}
+            className={styles.heroMascot}
+            initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 160, damping: 20 }}
+          >
+            <div className={styles.heroBubble}>
+              {selectedCategory ? `Great choice — let's make it yours!` : `Tell me what you're dreaming up!`}
+            </div>
+            <Image
+              src={`/mascots/${heroMascot.id}.png`}
+              alt=""
+              width={220}
+              height={300}
+              priority
+              className={styles.heroMascotImg}
+            />
+          </motion.div>
+        )}
+      </section>
 
       <div className="container">
         {/* Step Indicator */}
@@ -259,21 +372,25 @@ export default function CustomizePageClient() {
               <div className={styles.formSection}>
                 <label className="form-label">Category <span>*</span></label>
                 <div className={styles.categoryCards}>
-                  {categories.map(cat => (
-                    <TiltCard key={cat.id} className={styles.catTilt} max={12}>
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => { setSelectedCategory(cat.id as Category); setValue('category', cat.id as Category); }}
-                      className={`${styles.catCard} ${selectedCategory === cat.id ? styles.catCardActive : ''}`}
-                      id={`select-cat-${cat.id}`}
-                    >
-                      <span className={styles.catEmoji}>{cat.emoji}</span>
-                      <span className={styles.catName}>{cat.name}</span>
-                      <span className={styles.catDesc}>{cat.desc}</span>
-                    </button>
-                    </TiltCard>
-                  ))}
+                  {categories.map(cat => {
+                    const catMascot = mascotForCategory(cat.id);
+                    return (
+                      <TiltCard key={cat.id} className={styles.catTilt} max={12}>
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => { setSelectedCategory(cat.id as Category); setValue('category', cat.id as Category); }}
+                        className={`${styles.catCard} ${selectedCategory === cat.id ? styles.catCardActive : ''}`}
+                        style={{ ['--cat-color' as string]: catMascot?.palette.base }}
+                        id={`select-cat-${cat.id}`}
+                      >
+                        <span className={styles.catEmoji}>{cat.emoji}</span>
+                        <span className={styles.catName}>{cat.name}</span>
+                        <span className={styles.catDesc}>{cat.desc}</span>
+                      </button>
+                      </TiltCard>
+                    );
+                  })}
                 </div>
                 <input type="hidden" {...register('category', { required: true })} />
                 {errors.category && <p className="form-error">Please select a category</p>}
@@ -291,6 +408,9 @@ export default function CustomizePageClient() {
                 />
               </div>
 
+              {/* Options on the left, the piece drawing itself on the right. */}
+              <div className={`${styles.buildRow} ${selectedCategory ? styles.buildRowLive : ''}`}>
+                <div className={styles.buildOptions}>
               {/* Category-specific options */}
               {selectedCategory === 'candles' && (
                 <div className={styles.optionsGrid}>
@@ -380,6 +500,115 @@ export default function CustomizePageClient() {
                 </div>
               )}
 
+              {selectedCategory === 'clay' && (
+                <div className={styles.optionsGrid}>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="clayForm">Form</label>
+                    <select id="clayForm" className="form-select" {...register('clayForm')}>
+                      <option value="">Select form...</option>
+                      {clayForms.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="clayFinish">Finish</label>
+                    <select id="clayFinish" className="form-select" {...register('clayFinish')}>
+                      <option value="">Select finish...</option>
+                      {clayFinishes.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="claySize">Size</label>
+                    <select id="claySize" className="form-select" {...register('claySize')}>
+                      <option value="">Select size...</option>
+                      {claySizes.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {selectedCategory === 'concrete' && (
+                <div className={styles.optionsGrid}>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="concreteForm">Form</label>
+                    <select id="concreteForm" className="form-select" {...register('concreteForm')}>
+                      <option value="">Select form...</option>
+                      {concreteForms.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="concreteFinish">Finish</label>
+                    <select id="concreteFinish" className="form-select" {...register('concreteFinish')}>
+                      <option value="">Select finish...</option>
+                      {concreteFinishes.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="concreteTint">Oxide Tint</label>
+                    <select id="concreteTint" className="form-select" {...register('concreteTint')}>
+                      <option value="">Select tint...</option>
+                      {concreteTints.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {selectedCategory === 'pipe-cleaner' && (
+                <div className={styles.optionsGrid}>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="pipeForm">What should Coily make?</label>
+                    <select id="pipeForm" className="form-select" {...register('pipeForm')}>
+                      <option value="">Select form...</option>
+                      {pipeForms.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="pipePalette">Colour Palette</label>
+                    <select id="pipePalette" className="form-select" {...register('pipePalette')}>
+                      <option value="">Select palette...</option>
+                      {pipePalettes.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {selectedCategory === 'crafts' && (
+                <div className={styles.optionsGrid}>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="craftItem">Item</label>
+                    <select id="craftItem" className="form-select" {...register('craftItem')}>
+                      <option value="">Select item...</option>
+                      {craftItems.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="craftAccent">Accent</label>
+                    <select id="craftAccent" className="form-select" {...register('craftAccent')}>
+                      <option value="">Select accent...</option>
+                      {craftAccents.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {selectedCategory === 'hampers' && (
+                <div className={styles.optionsGrid}>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="hamperSize">Hamper Size</label>
+                    <select id="hamperSize" className="form-select" {...register('hamperSize')}>
+                      <option value="">Select size...</option>
+                      {hamperSizes.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="hamperOccasion">Occasion</label>
+                    <select id="hamperOccasion" className="form-select" {...register('hamperOccasion')}>
+                      <option value="">Select occasion...</option>
+                      {hamperOccasions.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
               <div className="form-group">
                 <label className="form-label" htmlFor="customNote">Any additional ideas or references?</label>
                 <textarea
@@ -388,6 +617,10 @@ export default function CustomizePageClient() {
                   placeholder="Describe your vision — colours, theme, occasion, inspiration... anything helps! You can also share a photo on WhatsApp after."
                   {...register('customNote')}
                 />
+              </div>
+                </div>
+
+                {selectedCategory && <LivePreview choices={previewChoices} accent={previewAccent} />}
               </div>
 
               <div className={styles.stepActions}>

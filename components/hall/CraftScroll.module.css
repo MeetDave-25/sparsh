@@ -1,0 +1,377 @@
+.scroll {
+  --gold: #bb8a35;
+  --gold-soft: #8a6422;
+}
+
+.panel {
+  position: relative;
+  min-height: 86svh;
+  display: flex;
+  align-items: center;
+  padding: clamp(3.5rem, 9vh, 6rem) 1.25rem;
+  background: var(--w-base);
+  color: #fff;
+  overflow: hidden;
+}
+
+/* The maker's colour, arriving as light behind them. */
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 26%;
+  width: min(42rem, 76vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 66%);
+  filter: blur(34px);
+  pointer-events: none;
+}
+
+.flipped .glow {
+  left: 74%;
+}
+
+/* The craft, printed behind whichever side the maker is standing on. */
+.word {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-size: min(clamp(4.5rem, 23vw, 19rem), calc(170vw / var(--chars, 7)));
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  /* Still a ghost behind the work, but present enough to actually read. */
+  color: rgba(255, 255, 255, 0.46);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.flipped .word {
+  left: 50%;
+}
+
+.inner {
+  position: relative;
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.figureWrap {
+  order: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.figure {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.figure:focus-visible {
+  outline: 2px solid var(--w-base);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+/* The frame every maker stands inside: a solid ring in their colour, with a
+   slower-spinning dashed ring just outside it. */
+.ring {
+  position: absolute;
+  inset: 6% 2%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.ringDashed {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.3);
+  animation: spin 40s linear infinite;
+}
+
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+
+.art {
+  position: relative;
+  display: block;
+  width: auto;
+  max-width: 58vw;
+  height: auto;
+  max-height: min(48vh, 25rem);
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.32));
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Stays gently alive once it has landed, instead of going still. */
+  animation: bob 4.5s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+.figure:hover .art {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.hopping .art {
+  animation: hop 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes hop {
+  0% { translate: 0 0; }
+  35% { translate: 0 -20px; }
+  60% { translate: 0 0; scale: 1.02 0.97; }
+  100% { translate: 0 0; scale: 1 1; }
+}
+
+.shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1rem;
+  translate: -50% 0;
+  width: 46%;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.32) 0%, transparent 70%);
+}
+
+/* The nudge inviting the click, under the ring. */
+.poke {
+  position: absolute;
+  bottom: -0.4rem;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 0;
+  color: var(--w-deep);
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+}
+
+.bubble {
+  position: absolute;
+  left: 50%;
+  top: -0.5rem;
+  translate: -50% -100%;
+  z-index: 3;
+  margin: 0;
+  padding: 0.65rem 1.1rem;
+  width: max-content;
+  max-width: 15rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: #fff;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.26);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--w-deep);
+  text-align: center;
+  animation: pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pop {
+  from { opacity: 0; translate: -50% calc(-100% + 10px); scale: 0.9; }
+  to { opacity: 1; translate: -50% -100%; scale: 1; }
+}
+
+.copy {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.craft {
+  margin: 0;
+  padding: 0.4rem 0.95rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.22);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.name {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  line-height: 0.96;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.line {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.8vw, 1.4rem);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* ---------- the three things they make ---------- */
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0.6rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.productMedia {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: border-color 300ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product:hover .productMedia {
+  transform: translateY(-4px);
+  border-color: #fff;
+}
+
+.productImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.productName {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.productPrice {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.empty {
+  margin: 0.4rem 0;
+  max-width: 38ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--w-deep);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 250ms ease;
+}
+
+.enter:hover {
+  transform: translateY(-2px);
+}
+
+@media (min-width: 900px) {
+  .inner {
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+
+  /* Alternating sides, so the scroll keeps moving. */
+  .flipped .figureWrap {
+    order: 2;
+  }
+
+  .flipped .copy {
+    order: 1;
+  }
+
+  .art {
+    max-height: min(58vh, 29rem);
+  }
+
+  .word {
+    left: 30%;
+  }
+
+  .flipped .word {
+    left: 70%;
+  }
+
+  .products {
+    max-width: 30rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product,
+  .productMedia,
+  .enter,
+  .art {
+    transition: none;
+  }
+
+  .art,
+  .ringDashed,
+  .hopping .art,
+  .bubble {
+    animation: none;
+  }
+}
