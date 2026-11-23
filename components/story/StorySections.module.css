@@ -221,6 +221,82 @@
   color: #2b1b12;
 }
 
+/* Each value lives inside its own painted shape, packed two across so the
+   ground is filled rather than leaving half of it empty beside a list.
+   Asymmetric radii and a slight tilt are what keep these from reading as
+   cards: no uniform corner, no drop shadow, no white box. */
+.valueCluster {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  width: min(64rem, 100%);
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.valueBlob {
+  position: relative;
+  padding: clamp(1.6rem, 4vw, 2.4rem) clamp(1.5rem, 3.5vw, 2.2rem);
+  background: var(--blob, #d9622b);
+  color: #fff;
+  overflow: hidden;
+}
+
+/* Four organic silhouettes, cycled, so no two neighbours share an outline. */
+.shape0 { border-radius: 8rem 2rem 7rem 2.5rem; rotate: -1.2deg; }
+.shape1 { border-radius: 2.5rem 8rem 2rem 7rem; rotate: 1deg; }
+.shape2 { border-radius: 7rem 2.5rem 2rem 8rem; rotate: 1.4deg; }
+.shape3 { border-radius: 2rem 7rem 8rem 2.5rem; rotate: -1deg; }
+
+.valueMark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.valueName {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.valueText {
+  margin: 0;
+  max-width: 40ch;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(0.88rem, 2.4vw, 0.97rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+@media (min-width: 820px) {
+  .valueCluster {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Nudged out of lockstep so the pair interlocks instead of forming a grid. */
+  .valueCluster > *:nth-child(even) {
+    margin-top: 2.5rem;
+  }
+
+  .valueCluster > *:nth-child(odd):not(:first-child) {
+    margin-top: -1.5rem;
+  }
+}
+
 /* Shared by the values and crafts headers. */
 .valuesHead {
   position: relative;

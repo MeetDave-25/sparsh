@@ -165,29 +165,30 @@ export function StoryValues({ values }: { values: ValuesContent }) {
         <h2 className={styles.sectionHeading}>{values.heading}</h2>
       </div>
 
-      {/* Same row rhythm as the crafts below, so the page reads as one system:
-          a mark in the maker's colour, the name in display caps, then a rule. */}
-      <ol className={styles.craftList}>
+      {/* The shapes hold the words, the way the reference does it. A row of
+          heading plus paragraph left half the ground empty and read as a list. */}
+      <ul className={styles.valueCluster}>
         {values.items.map((v, i) => {
           const Icon = valueIcon(v.title, i);
           return (
             <motion.li
               key={v.title}
-              className={styles.craftRow}
+              className={`${styles.valueBlob} ${styles[`shape${i % 4}`]}`}
               style={{ ['--blob' as string]: CARD_COLORS[i % CARD_COLORS.length] }}
-              {...cardEntrance(i, reduce)}
+              initial={reduce ? false : { scale: 0.88, opacity: 0, y: 26 }}
+              whileInView={{ scale: 1, opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ type: 'spring', stiffness: 170, damping: 20, delay: (i % 2) * 0.08 }}
             >
-              <span className={styles.craftIcon} aria-hidden>
-                <Icon size={22} strokeWidth={1.75} />
+              <span className={styles.valueMark} aria-hidden>
+                <Icon size={24} strokeWidth={1.9} />
               </span>
-              <div className={styles.craftBody}>
-                <h3 className={styles.craftName}>{v.title}</h3>
-                <p className={styles.craftDetail}>{v.desc}</p>
-              </div>
+              <h3 className={styles.valueName}>{v.title}</h3>
+              <p className={styles.valueText}>{v.desc}</p>
             </motion.li>
           );
         })}
-      </ol>
+      </ul>
     </section>
   );
 }
