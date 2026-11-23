@@ -60,3 +60,6 @@ WhatsApp Image*.jpeg
 # Throwaway debugging scripts
 /.gallery_check/
 /.scratch_blog_fork/
+
+# Local Claude Code project config
+/.claude/
