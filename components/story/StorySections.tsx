@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -20,32 +20,6 @@ function cardEntrance(index: number, reduce: boolean | null) {
     viewport: { once: true, amount: 0.25 },
     transition: { duration: 0.65, delay: (index % 4) * 0.07, ease: EASE },
   };
-}
-
-/**
- * A card whose highlight follows the pointer: the move handler writes the
- * cursor position into --mx/--my, and the CSS paints both a soft surface
- * glow and a brighter hairline on the border from those two numbers.
- */
-function SpotlightCard({ children, color }: { children: ReactNode; color: string }) {
-  const track = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
-
-  return (
-    <div
-      className={styles.card}
-      style={{ ['--card-color' as string]: color } as CSSProperties}
-      onPointerMove={track}
-    >
-      <span className={styles.cardGlow} aria-hidden />
-      <span className={styles.cardGrain} aria-hidden />
-      <div className={styles.cardBody}>{children}</div>
-    </div>
-  );
 }
 
 interface StoryContent {
@@ -173,6 +147,22 @@ interface ValuesContent {
 /** The brand's values as a grid of tilting, colour-coded cards — each one
  * leans toward the pointer with a soft glare, and arrives on scroll from a
  * different direction so the grid never reads as one flat fade-up. */
+/** Decorative shapes packed around the named ones, so the cluster reads as a
+ * pile of painted blobs rather than a tidy grid. */
+const FILLERS = [
+  { c: 2, w: 5.5, h: 3.4, r: '999px', rot: -8 },
+  { c: 0, w: 3.2, h: 3.2, r: '999px', rot: 0 },
+  { c: 4, w: 7, h: 2.6, r: '999px', rot: 6 },
+  { c: 1, w: 4, h: 4, r: '1.6rem', rot: -12 },
+  { c: 5, w: 6, h: 3, r: '999px', rot: 9 },
+  { c: 3, w: 3.6, h: 3.6, r: '999px', rot: 0 },
+];
+
+/**
+ * The values as a cluster of overlapping painted blobs — the shape language
+ * from the studio's reference, not a row of cards. The full wording stays
+ * underneath so nothing real is lost to a shape.
+ */
 export function StoryValues({ values }: { values: ValuesContent }) {
   const reduce = useReducedMotion();
   if (values.items.length === 0) return null;
@@ -184,19 +174,48 @@ export function StoryValues({ values }: { values: ValuesContent }) {
         <h2 className={styles.sectionHeading}>{values.heading}</h2>
       </div>
 
-      <ul className={`${styles.cardGrid} ${styles.gridHalves}`}>
+      <div className={styles.blobField}>
         {values.items.map((v, i) => (
-          <motion.li key={v.title} className={styles.cardItem} {...cardEntrance(i, reduce)}>
-            <SpotlightCard color={CARD_COLORS[i % CARD_COLORS.length]}>
-              <span className={styles.cardIcon} aria-hidden>
-                {v.emoji}
-              </span>
-              <h3 className={styles.cardTitle}>{v.title}</h3>
-              <p className={styles.cardDesc}>{v.desc}</p>
-            </SpotlightCard>
-          </motion.li>
+          <motion.span
+            key={v.title}
+            className={`${styles.blob} ${styles[`blob${i % 4}`]}`}
+            style={{ ['--blob' as string]: CARD_COLORS[i % CARD_COLORS.length] }}
+            initial={reduce ? false : { scale: 0.6, opacity: 0, rotate: -14 }}
+            whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ type: 'spring', stiffness: 180, damping: 18, delay: i * 0.07 }}
+          >
+            <i aria-hidden>{v.emoji}</i>
+            {v.title}
+          </motion.span>
         ))}
-      </ul>
+
+        {FILLERS.map((f, i) => (
+          <span
+            key={`f${i}`}
+            className={styles.filler}
+            aria-hidden
+            style={
+              {
+                ['--blob' as string]: CARD_COLORS[f.c],
+                width: `${f.w}rem`,
+                height: `${f.h}rem`,
+                borderRadius: f.r,
+                rotate: `${f.rot}deg`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+
+      <dl className={styles.valueNotes}>
+        {values.items.map((v, i) => (
+          <div key={v.title} className={styles.valueNote} style={{ ['--blob' as string]: CARD_COLORS[i % CARD_COLORS.length] }}>
+            <dt>{v.title}</dt>
+            <dd>{v.desc}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -220,24 +239,26 @@ export function StoryCollections({ collections }: { collections: CollectionsCont
         <h2 className={styles.sectionHeading}>{collections.heading}</h2>
       </div>
 
-      {/* The first tile runs double-width, so five items still tile a 3-column grid cleanly. */}
-      <ol className={`${styles.cardGrid} ${styles.gridThirds}`}>
+      {/* Editorial rows, not boxes: a huge numeral, the craft set large, and a
+          rule between. White cards with soft shadows read as a stock template. */}
+      <ol className={styles.craftList}>
         {collections.items.map((c, i) => (
           <motion.li
             key={c.name}
-            className={`${styles.cardItem} ${i === 0 ? styles.cardItemWide : ''}`}
+            className={styles.craftRow}
+            style={{ ['--blob' as string]: CARD_COLORS[(i + 2) % CARD_COLORS.length] }}
             {...cardEntrance(i, reduce)}
           >
-            <SpotlightCard color={CARD_COLORS[(i + 2) % CARD_COLORS.length]}>
-              <span className={styles.cardNum} aria-hidden>
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className={styles.cardIcon} aria-hidden>
-                {c.emoji}
-              </span>
-              <h3 className={styles.cardTitle}>{c.name}</h3>
-              <p className={styles.cardDesc}>{c.detail}</p>
-            </SpotlightCard>
+            <span className={styles.craftNum} aria-hidden>
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div className={styles.craftBody}>
+              <h3 className={styles.craftName}>
+                <span className={styles.craftMark} aria-hidden>{c.emoji}</span>
+                {c.name}
+              </h3>
+              <p className={styles.craftDetail}>{c.detail}</p>
+            </div>
           </motion.li>
         ))}
       </ol>

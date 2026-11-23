@@ -10,14 +10,27 @@ interface HeroContent {
   subtitle: string;
 }
 
-/** Where each maker's polaroid sits, scattered over the headline. */
-const LAYOUT: { top: string; left?: string; right?: string; rotate: number; size: 'lg' | 'md' | 'sm' }[] = [
-  { top: '8%', left: '3%', rotate: -9, size: 'lg' },
-  { top: '5%', right: '5%', rotate: 7, size: 'md' },
-  { top: '46%', left: '0.5%', rotate: 6, size: 'md' },
-  { top: '50%', right: '1%', rotate: -7, size: 'lg' },
-  { top: '76%', left: '15%', rotate: -5, size: 'sm' },
-  { top: '72%', right: '18%', rotate: 8, size: 'sm' },
+/**
+ * Where each maker's polaroid sits, scattered over the headline. `mTop` is the
+ * phone position: on a narrow screen the mid-height ones land straight on the
+ * headline, so there they move out to the top and bottom edges instead. Both
+ * are passed as custom properties, because an inline `top` cannot be
+ * overridden by a media query.
+ */
+const LAYOUT: {
+  top: string;
+  mTop: string;
+  left?: string;
+  right?: string;
+  rotate: number;
+  size: 'lg' | 'md' | 'sm';
+}[] = [
+  { top: '8%', mTop: '2%', left: '3%', rotate: -9, size: 'lg' },
+  { top: '5%', mTop: '1%', right: '5%', rotate: 7, size: 'md' },
+  { top: '46%', mTop: '70%', left: '0.5%', rotate: 6, size: 'md' },
+  { top: '50%', mTop: '73%', right: '1%', rotate: -7, size: 'lg' },
+  { top: '76%', mTop: '76%', left: '15%', rotate: -5, size: 'sm' },
+  { top: '72%', mTop: '72%', right: '18%', rotate: 8, size: 'sm' },
 ];
 
 /**
@@ -42,7 +55,8 @@ export default function StoryHero({ hero }: { hero: HeroContent }) {
               className={`${styles.polaroid} ${styles[spot.size]} ${spot.size === 'sm' ? styles.hideOnMobile : ''}`}
               style={
                 {
-                  top: spot.top,
+                  ['--p-top']: spot.top,
+                  ['--p-top-m']: spot.mTop,
                   left: spot.left,
                   right: spot.right,
                   rotate: `${spot.rotate}deg`,

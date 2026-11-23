@@ -284,12 +284,16 @@
 /* Mascots stand at the outer edges: big, with lower body overlapping the band,
    upper body peeking above it. The section's overflow:hidden crops anything
    that falls off the viewport edge. */
+/* Matched by height, never width: the two artworks have different aspect
+   ratios (841x1375 against 769x1432), so equal widths stood them about 50px
+   apart. Sizing from the viewport also stops a fixed floor putting two 144px
+   makers on a 390px screen, which covered the band and clipped its message. */
 .ribbonMascot {
   position: absolute;
   /* Bottom of image aligns with the bottom of the SVG (the ribbon is near top of SVG) */
   bottom: 0;
-  width: clamp(9rem, 18vw, 14rem);
-  height: auto;
+  height: clamp(6.5rem, 27vw, 22rem);
+  width: auto;
   /* Sit above the SVG band */
   z-index: 2;
   filter: drop-shadow(0 16px 24px rgba(110, 24, 24, 0.28));
@@ -315,10 +319,11 @@
   text-align: center;
 }
 
-/* The shared .eyebrow is gold-on-cream; here it needs to read on pink. */
+/* The shared .eyebrow is gold-on-cream; on pink it needs the maroon. Cream
+   here measured about 1.1:1, so the label was not actually on screen. */
 .voicesHead .eyebrow {
-  color: #fdf1ee;
-  opacity: 0.8;
+  color: var(--maroon);
+  opacity: 0.75;
 }
 
 /* Reads on the blush testimonial ground and the sand journal ground alike —
@@ -636,6 +641,18 @@
 @media (max-width: 640px) {
   .ribbonWrap {
     margin-bottom: clamp(0.6rem, 2vh, 1.1rem);
+  }
+
+  /* Side by side, the display heading and the link collide rather than wrap,
+     because a flex item will not shrink below its content without this. */
+  .journalHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .journalHead > div {
+    min-width: 0;
   }
 
   .voicesHead .eyebrow {

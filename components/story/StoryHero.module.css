@@ -44,6 +44,7 @@
 
 .polaroid {
   position: absolute;
+  top: var(--p-top);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -139,7 +140,15 @@
     width: 5.5rem;
   }
 
+  /* Swap to the phone positions, clearing the middle band for the words. */
+  .polaroid {
+    top: var(--p-top-m, var(--p-top));
+  }
+
   .headline {
     font-size: clamp(1.3rem, 8.2vw, 2.6rem);
+    /* Keep the two lines inside the band the polaroids leave free. */
+    padding: 18% 1rem 22%;
+    justify-content: center;
   }
 }
