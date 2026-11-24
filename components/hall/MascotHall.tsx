@@ -90,11 +90,10 @@ export default function MascotHall() {
   };
 
   return (
-    <div ref={wrapRef} className={styles.scroller}>
+    <div ref={wrapRef} className={styles.scroller} style={paletteStyle(active) as CSSProperties}>
       <section
         className={styles.stage}
         data-nav="light"
-        style={paletteStyle(active) as CSSProperties}
         aria-roledescription="carousel"
         aria-label="The six makers of SpArsh"
       >

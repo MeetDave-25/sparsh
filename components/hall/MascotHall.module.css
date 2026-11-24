@@ -3,6 +3,10 @@
 .scroller {
   position: relative;
   height: calc(6 * 45svh);
+  /* Carries the maker's colour too, so if the pinned panel ever comes up
+     short of the screen the gap is still the room, never white paper. */
+  background: var(--w-base);
+  transition: background 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* A full panel in the maker's own colour, like the flavour panels on the
@@ -11,7 +15,11 @@
 .stage {
   position: sticky;
   top: 0;
+  /* svh is the viewport with the browser bar showing. Once the bar hides on
+     a phone the screen is taller than that, which left a white strip under
+     the panel; dvh follows the real height. */
   height: 100svh;
+  min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto auto;
   gap: clamp(0.4rem, 1.4vh, 1rem);

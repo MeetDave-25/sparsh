@@ -332,7 +332,10 @@
 .craftRow {
   display: grid;
   grid-template-columns: auto 1fr;
-  align-items: center;
+  /* Top-aligned, not centred: centring floated the numeral to the middle of
+     the block, and the longer the copy wrapped the further it drifted from
+     its own heading — worst on a phone, where every line wraps. */
+  align-items: start;
   gap: clamp(0.9rem, 3vw, 2rem);
   padding: clamp(1.4rem, 3.5vw, 2.1rem) 0;
   border-top: 2px solid rgba(43, 27, 18, 0.16);
@@ -346,7 +349,8 @@
 .craftNum {
   font-family: var(--font-display);
   font-size: clamp(2rem, 7vw, 3.4rem);
-  line-height: 0.85;
+  /* Optically seats the digits on the heading's cap height. */
+  line-height: 0.95;
   color: var(--blob, #d9622b);
 }
 
