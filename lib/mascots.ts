@@ -343,11 +343,6 @@ export function mascotForCategory(category: string): Mascot | undefined {
   return MASCOTS.find((m) => m.categories.includes(key));
 }
 
-/** Every category the shop knows about, as "category — Maker (Craft)" for admin. */
-export const CATEGORY_OPTIONS = MASCOTS.flatMap((m) =>
-  m.categories.map((category) => ({ category, mascot: m.name, craft: m.craft })),
-);
-
 /**
  * How each category is shown wherever it is listed — shop filters, the custom
  * order form, anywhere else. A category needs its own mark: borrowing the

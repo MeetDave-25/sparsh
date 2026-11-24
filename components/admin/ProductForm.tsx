@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import ImagePicker from './content/ImagePicker';
-import { CATEGORY_OPTIONS } from '@/lib/mascots';
+import { MASCOTS, CATEGORY_META } from '@/lib/mascots';
 import styles from './ProductForm.module.css';
 
 type ProductFormData = {
@@ -103,16 +103,26 @@ export default function ProductForm({ initialData, productId }: { initialData?: 
         </div>
         
         <div className={styles.field}>
-          {/* The category decides which mascot's world the product shows up in. */}
+          {/* The category decides which mascot's world the product shows up in.
+              A real <select>, not free text: the old datalist input showed no
+              dropdown affordance on most browsers, so it just looked empty. */}
           <label>Category</label>
-          <input {...register('category', { required: true })} className={styles.input} list="category-options" />
-          <datalist id="category-options">
-            {CATEGORY_OPTIONS.map((o) => (
-              <option key={o.category} value={o.category}>
-                {o.mascot} — {o.craft}
-              </option>
+          <select {...register('category', { required: true })} className={styles.select}>
+            <option value="" disabled>Select a category…</option>
+            {MASCOTS.map((m) => (
+              <optgroup key={m.id} label={`${m.name} — ${m.craft}`}>
+                {m.categories.map((id) => (
+                  <option key={id} value={id}>
+                    {CATEGORY_META[id]?.emoji ?? '✨'} {CATEGORY_META[id]?.label ?? id}
+                  </option>
+                ))}
+              </optgroup>
             ))}
-          </datalist>
+          </select>
+          <p className={styles.hint}>
+            This decides which maker&apos;s world the product appears in — no new category needs
+            creating here, pick the one that matches what you&apos;re adding.
+          </p>
         </div>
         
         <div className={styles.field}>
@@ -138,6 +148,12 @@ export default function ProductForm({ initialData, productId }: { initialData?: 
 
       <div className={styles.fieldArray}>
         <label>Images (the first one is the main photo)</label>
+        <p className={styles.hint}>
+          Square photos (1:1), at least 1200 × 1200px — the shop grid, product page and gallery
+          all crop to a square or near-square, so a square original never gets cut awkwardly.
+          Plain, well-lit background; JPG, PNG or WebP under 12MB (anything larger is
+          automatically shrunk to max 2000px on the longest side).
+        </p>
         {imageFields.map((field, index) => (
           <div key={field.id} className={styles.arrayRow}>
             <div style={{ flex: 1 }}>
