@@ -4,12 +4,28 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import ImagePicker from './content/ImagePicker';
-import { MASCOTS, CATEGORY_META } from '@/lib/mascots';
+import { MASCOTS } from '@/lib/mascots';
 import styles from './ProductForm.module.css';
+
+export type CategoryOption = {
+  id: string;
+  slug: string;
+  name: string;
+  emoji: string;
+  mascotId: string;
+  subcategories: {
+    id: string;
+    slug: string;
+    name: string;
+    productTypes: { id: string; slug: string; name: string }[];
+  }[];
+};
 
 type ProductFormData = {
   name: string;
   category: string;
+  subcategoryId: string;
+  productTypeId: string;
   price: number;
   priceRange: string;
   description: string;
@@ -23,18 +39,30 @@ type ProductFormData = {
   variants: { name: string; values: string }[];
 };
 
-export default function ProductForm({ initialData, productId }: { initialData?: any, productId?: string }) {
+export default function ProductForm({
+  initialData,
+  productId,
+  categories,
+}: {
+  initialData?: any;
+  productId?: string;
+  categories: CategoryOption[];
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const { register, control, handleSubmit, formState: { errors }, watch } = useForm<ProductFormData>({
+  const { register, control, handleSubmit, formState: { errors }, watch, setValue } = useForm<ProductFormData>({
     defaultValues: initialData ? {
       ...initialData,
+      subcategoryId: initialData.subcategoryId || '',
+      productTypeId: initialData.productTypeId || '',
       images: initialData.images?.map((url: string) => ({ url })) || [],
       tags: initialData.tags?.map((name: string) => ({ name })) || [],
       variants: initialData.variants ? Object.entries(initialData.variants).map(([name, values]: any) => ({ name, values: values.join(', ') })) : [{ name: '', values: '' }]
     } : {
+      subcategoryId: '',
+      productTypeId: '',
       images: [{ url: '' }],
       tags: [{ name: '' }],
       variants: [{ name: '', values: '' }],
@@ -44,6 +72,11 @@ export default function ProductForm({ initialData, productId }: { initialData?: 
       stock: 'available'
     }
   });
+
+  const selectedCategorySlug = watch('category');
+  const selectedSubcategoryId = watch('subcategoryId');
+  const selectedCategory = categories.find((c) => c.slug === selectedCategorySlug);
+  const selectedSubcategory = selectedCategory?.subcategories.find((s) => s.id === selectedSubcategoryId);
 
   const { fields: imageFields, append: appendImage, remove: removeImage } = useFieldArray({ control, name: 'images' });
   const { fields: tagFields, append: appendTag, remove: removeTag } = useFieldArray({ control, name: 'tags' });
@@ -69,6 +102,8 @@ export default function ProductForm({ initialData, productId }: { initialData?: 
       images: data.images.map(img => img.url).filter(Boolean),
       tags: data.tags.map(tag => tag.name).filter(Boolean),
       variants: data.customizable && Object.keys(variantsObj).length > 0 ? variantsObj : null,
+      subcategoryId: data.subcategoryId || null,
+      productTypeId: data.productTypeId || null,
     };
 
     try {
@@ -105,31 +140,75 @@ export default function ProductForm({ initialData, productId }: { initialData?: 
         <div className={styles.field}>
           {/* The category decides which mascot's world the product shows up in.
               A real <select>, not free text: the old datalist input showed no
-              dropdown affordance on most browsers, so it just looked empty. */}
+              dropdown affordance on most browsers, so it just looked empty.
+              Options come from the Category table (Admin > Categories), not
+              a hardcoded list, so new ones show up here as soon as they're added. */}
           <label>Category</label>
-          <select {...register('category', { required: true })} className={styles.select}>
+          <select
+            {...register('category', {
+              required: true,
+              onChange: () => {
+                setValue('subcategoryId', '');
+                setValue('productTypeId', '');
+              },
+            })}
+            className={styles.select}
+          >
             <option value="" disabled>Select a category…</option>
-            {MASCOTS.map((m) => (
-              <optgroup key={m.id} label={`${m.name} — ${m.craft}`}>
-                {m.categories.map((id) => (
-                  <option key={id} value={id}>
-                    {CATEGORY_META[id]?.emoji ?? '✨'} {CATEGORY_META[id]?.label ?? id}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
+            {MASCOTS.map((m) => {
+              const inThisWorld = categories.filter((c) => c.mascotId === m.id);
+              if (inThisWorld.length === 0) return null;
+              return (
+                <optgroup key={m.id} label={`${m.name} — ${m.craft}`}>
+                  {inThisWorld.map((c) => (
+                    <option key={c.id} value={c.slug}>
+                      {c.emoji} {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
           </select>
           <p className={styles.hint}>
-            This decides which maker&apos;s world the product appears in — no new category needs
-            creating here, pick the one that matches what you&apos;re adding.
+            This decides which maker&apos;s world the product appears in. Need a category that isn&apos;t
+            listed? Add it under <strong>Categories</strong> in the sidebar first.
           </p>
         </div>
-        
+
+        {selectedCategory && selectedCategory.subcategories.length > 0 && (
+          <div className={styles.field}>
+            <label>Subcategory (optional)</label>
+            <select
+              {...register('subcategoryId', {
+                onChange: () => setValue('productTypeId', ''),
+              })}
+              className={styles.select}
+            >
+              <option value="">None</option>
+              {selectedCategory.subcategories.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {selectedSubcategory && selectedSubcategory.productTypes.length > 0 && (
+          <div className={styles.field}>
+            <label>Product Type (optional)</label>
+            <select {...register('productTypeId')} className={styles.select}>
+              <option value="">None</option>
+              {selectedSubcategory.productTypes.map((t) => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div className={styles.field}>
           <label>Price</label>
           <input type="number" step="0.01" {...register('price', { required: true })} className={styles.input} />
         </div>
-        
+
         <div className={styles.field}>
           <label>Price Range (e.g. ₹999 - ₹1,499)</label>
           <input {...register('priceRange', { required: true })} className={styles.input} />

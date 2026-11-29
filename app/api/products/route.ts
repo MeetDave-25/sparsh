@@ -25,6 +25,8 @@ export async function POST(request: Request) {
         slug: body.slug || body.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
         name: body.name,
         category: body.category,
+        subcategoryId: body.subcategoryId || null,
+        productTypeId: body.productTypeId || null,
         price: Number(body.price),
         priceRange: body.priceRange,
         description: body.description,

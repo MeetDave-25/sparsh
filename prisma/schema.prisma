@@ -7,23 +7,75 @@ datasource db {
 }
 
 model Product {
-  id           String   @id @default(uuid())
-  slug         String   @unique // using the original id as slug
+  id            String   @id @default(uuid())
+  slug          String   @unique // using the original id as slug
+  name          String
+  // The slug of a Category row — kept as a plain string (not a foreign key) so
+  // existing products never dangle if a category is renamed or removed; the
+  // admin UI still only lets you pick from real Category rows.
+  category      String
+  subcategoryId String?
+  subcategory   Subcategory? @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  productTypeId String?
+  productType   ProductType? @relation(fields: [productTypeId], references: [id], onDelete: SetNull)
+  price         Float
+  priceRange    String
+  description   String
+  shortDesc     String
+  images        String[]
+  tags          String[]
+  customizable  Boolean  @default(false)
+  variants      Json?    // storing variants options like size, color, etc.
+  featured      Boolean  @default(false)
+  isNew         Boolean  @default(false)
+  stock         String   @default("available")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// The admin-managed taxonomy: Category -> Subcategory -> ProductType.
+// Category.mascotId is a plain string id into the MASCOTS array in
+// lib/mascots.ts (maker profile/branding data lives in code, not the DB;
+// this table only owns the taxonomy and which maker a category belongs to).
+model Category {
+  id            String        @id @default(uuid())
+  slug          String        @unique
+  name          String
+  emoji         String        @default("✨")
+  mascotId      String
+  order         Int           @default(0)
+  subcategories Subcategory[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Subcategory {
+  id           String        @id @default(uuid())
+  slug         String
   name         String
-  category     String
-  price        Float
-  priceRange   String
-  description  String
-  shortDesc    String
-  images       String[]
-  tags         String[]
-  customizable Boolean  @default(false)
-  variants     Json?    // storing variants options like size, color, etc.
-  featured     Boolean  @default(false)
-  isNew        Boolean  @default(false)
-  stock        String   @default("available")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  categoryId   String
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  order        Int           @default(0)
+  productTypes ProductType[]
+  products     Product[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([categoryId, slug])
+}
+
+model ProductType {
+  id            String      @id @default(uuid())
+  slug          String
+  name          String
+  subcategoryId String
+  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+  order         Int         @default(0)
+  products      Product[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([subcategoryId, slug])
 }
 
 model BlogPost {

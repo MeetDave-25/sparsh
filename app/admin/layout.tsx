@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Palette, LogOut, Package, FileText, Home, Image as ImageIcon, Settings, BookOpen, HelpCircle, Mail, Images, ShoppingBag, Menu, X, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, Palette, LogOut, Package, FileText, Home, Image as ImageIcon, Settings, BookOpen, HelpCircle, Mail, Images, ShoppingBag, Menu, X, ExternalLink, Tags } from 'lucide-react';
 import styles from './admin.module.css';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -48,6 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/content/site', icon: Settings, label: 'Site Settings' },
     { href: '/admin/homepage', icon: Home, label: 'Homepage' },
     { href: '/admin/products', icon: Package, label: 'Products' },
+    { href: '/admin/categories', icon: Tags, label: 'Categories' },
     { href: '/admin/content/journal', icon: FileText, label: 'Journal (Blog)' },
     { href: '/admin/content/about', icon: BookOpen, label: 'About Page' },
     { href: '/admin/content/gallery', icon: Images, label: 'Gallery' },

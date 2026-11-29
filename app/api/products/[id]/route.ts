@@ -37,6 +37,8 @@ export async function PUT(
         slug: body.slug,
         name: body.name,
         category: body.category,
+        subcategoryId: body.subcategoryId || null,
+        productTypeId: body.productTypeId || null,
         price: Number(body.price),
         priceRange: body.priceRange,
         description: body.description,
