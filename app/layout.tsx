@@ -49,6 +49,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import SeasonalDecor from "@/components/seasonal/SeasonalDecor";
+import ChatWidget from "@/components/chatbot/ChatWidget";
 
 /** Mobile browser chrome (iOS Safari's top bar, Android's address bar) takes the theme's colour. */
 export async function generateViewport(): Promise<Viewport> {
@@ -123,6 +124,7 @@ export default async function RootLayout({
               {children}
             </main>
             <Footer />
+            <ChatWidget enabled={site.features.chatbot} />
           </SiteProvider>
         </ThemeProvider>
       </body>

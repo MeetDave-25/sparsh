@@ -1,0 +1,265 @@
+/* Palette comes from Olly (design & customisation) via inline paletteStyle on
+   the root — he's already the site's "tell me what you need, I'll guide you"
+   voice, so the help bot borrows his colours rather than inventing new ones. */
+
+.launcher {
+  position: fixed;
+  right: 32px;
+  bottom: 104px;
+  z-index: var(--z-sticky);
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: none;
+  background: var(--w-base, #6e5cd6);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--w-base, #6e5cd6) 70%, transparent);
+}
+
+.panel {
+  position: fixed;
+  right: 20px;
+  bottom: 172px;
+  z-index: var(--z-sticky);
+  width: min(23rem, calc(100vw - 2.5rem));
+  max-height: min(34rem, calc(100vh - 11rem));
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface, #fff);
+  border-radius: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--w-base, #6e5cd6) 25%, transparent);
+  box-shadow: 0 28px 60px -20px rgba(20, 10, 30, 0.45);
+  overflow: hidden;
+  transform-origin: bottom right;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(135deg, var(--w-base, #6e5cd6), var(--w-deep, #352a75));
+  color: #fff;
+}
+
+.headIcon {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.headTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.1;
+}
+
+.headSub {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.closeBtn:hover {
+  opacity: 1;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  background: var(--color-bg-alt, #f7f4ee);
+}
+
+.row {
+  display: flex;
+}
+
+.rowUser {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.bubbleBot {
+  background: #fff;
+  color: var(--color-text, #2a1a14);
+  border: 1px solid color-mix(in srgb, var(--w-base, #6e5cd6) 16%, transparent);
+  border-bottom-left-radius: 0.25rem;
+}
+
+.bubbleUser {
+  background: var(--w-base, #6e5cd6);
+  color: #fff;
+  border-bottom-right-radius: 0.25rem;
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.linkChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w-base, #6e5cd6) 12%, transparent);
+  color: var(--w-deep, #352a75);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.linkChip:hover {
+  background: color-mix(in srgb, var(--w-base, #6e5cd6) 20%, transparent);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0 1rem 0.85rem;
+  background: var(--color-bg-alt, #f7f4ee);
+}
+
+.suggestChip {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--w-base, #6e5cd6) 30%, transparent);
+  background: #fff;
+  color: var(--w-deep, #352a75);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.suggestChip:hover {
+  background: color-mix(in srgb, var(--w-base, #6e5cd6) 10%, transparent);
+}
+
+.typing {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.typing span {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--w-base, #6e5cd6);
+  opacity: 0.5;
+  animation: bounce 1s infinite ease-in-out;
+}
+
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+.form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--color-border, #eee);
+  background: var(--color-surface, #fff);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #ddd);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--w-base, #6e5cd6);
+}
+
+.sendBtn {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--w-base, #6e5cd6);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sendBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing span {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .launcher {
+    right: 20px;
+    bottom: 92px;
+  }
+
+  .panel {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: 154px;
+  }
+}

@@ -46,7 +46,7 @@ export type SiteSettings = {
   announcement: { show: boolean; text: string; badge: string };
   navigation: { links: Link[]; ctaLabel: string; ctaHref: string };
   footer: { about: string; tagline: string; shopLinks: Link[]; studioLinks: Link[]; payments: string[]; copyright: string; showAdminLink: boolean };
-  features: { welcomeScreen: boolean; whatsappButton: boolean; seasonalDecor: boolean };
+  features: { welcomeScreen: boolean; whatsappButton: boolean; seasonalDecor: boolean; chatbot: boolean };
   homeSections: {
     marquee: boolean;
     collections: boolean;
@@ -131,6 +131,7 @@ export const SITE_DOC: ContentDoc<SiteSettings> = {
         bool('welcomeScreen', 'Welcome screen with the panda', 'Shown once per visit before the homepage.'),
         bool('whatsappButton', 'Floating WhatsApp button'),
         bool('seasonalDecor', 'Seasonal decorations', 'Snow, lights, garlands and other theme effects.'),
+        bool('chatbot', 'Help chat bubble', 'Answers common questions from the FAQ and guides visitors around the site.'),
       ],
     },
     {
@@ -200,7 +201,7 @@ export const SITE_DOC: ContentDoc<SiteSettings> = {
       copyright: 'Sparsh Divine Art Studio',
       showAdminLink: true,
     },
-    features: { welcomeScreen: true, whatsappButton: true, seasonalDecor: true },
+    features: { welcomeScreen: true, whatsappButton: true, seasonalDecor: true, chatbot: true },
     homeSections: {
       marquee: true,
       collections: true,

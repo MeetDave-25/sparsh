@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import ProductsPageClient from './ProductsPageClient';
 
 import { prisma } from '@/lib/prisma';
@@ -22,5 +23,9 @@ export default async function ProductsPage() {
     variants: p.variants ? JSON.parse(JSON.stringify(p.variants)) : null
   }));
 
-  return <ProductsPageClient initialProducts={serializedProducts} />;
+  return (
+    <Suspense fallback={null}>
+      <ProductsPageClient initialProducts={serializedProducts} />
+    </Suspense>
+  );
 }

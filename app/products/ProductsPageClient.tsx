@@ -2,6 +2,7 @@
 
 import { createElement, useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import ProductImage from '@/components/product/ProductImage';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Search, SlidersHorizontal, Sparkles } from 'lucide-react';
@@ -32,7 +33,12 @@ const sortOptions = [
 ];
 
 export default function ProductsPageClient({ initialProducts }: { initialProducts: any[] }) {
-  const [activeCategory, setActiveCategory] = useState('all');
+  // Lets a link like /products?category=candles (from the chat widget, an
+  // email, anywhere) land straight on that filter instead of "All Products".
+  const requestedCategory = useSearchParams().get('category');
+  const [activeCategory, setActiveCategory] = useState(
+    requestedCategory && categories.some((c) => c.id === requestedCategory) ? requestedCategory : 'all'
+  );
   const [sortBy, setSortBy] = useState('featured');
   const [search, setSearch] = useState('');
   const reduceMotion = useReducedMotion();
