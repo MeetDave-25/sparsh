@@ -677,36 +677,9 @@ h4 { font-size: clamp(1.1rem, 2.5vw, 1.5rem); }
   border-radius: var(--radius-sm);
 }
 
-/* ===========================
-   FLOATING BUTTONS
-=========================== */
-.floating-whatsapp {
-  position: fixed;
-  bottom: 32px;
-  right: 32px;
-  z-index: var(--z-sticky);
-  width: 60px;
-  height: 60px;
-  background: #25D366;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
-  transition: all var(--transition-spring);
-  text-decoration: none;
-}
-
-.floating-whatsapp:hover {
-  transform: scale(1.1) translateY(-2px);
-  box-shadow: 0 8px 30px rgba(37, 211, 102, 0.5);
-}
-
-.floating-whatsapp svg {
-  width: 30px;
-  height: 30px;
-  fill: white;
-}
+/* Floating action button(s) — launcher, speed-dial pills and the chat panel
+   it opens — live in components/layout/FloatingActions.module.css now, as a
+   single on-screen element instead of this plus a separate chat bubble. */
 
 /* ===========================
    SCROLL INDICATOR
@@ -742,7 +715,6 @@ h4 { font-size: clamp(1.1rem, 2.5vw, 1.5rem); }
 
 @media (max-width: 480px) {
   .masonry-grid { columns: 1; }
-  .floating-whatsapp { bottom: 20px; right: 20px; width: 52px; height: 52px; }
 }
 
 /* ===========================

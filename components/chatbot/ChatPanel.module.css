@@ -1,28 +1,11 @@
-/* Palette comes from Olly (design & customisation) via inline paletteStyle on
-   the root — he's already the site's "tell me what you need, I'll guide you"
-   voice, so the help bot borrows his colours rather than inventing new ones. */
-
-.launcher {
-  position: fixed;
-  right: 32px;
-  bottom: 104px;
-  z-index: var(--z-sticky);
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  border: none;
-  background: var(--w-base, #6e5cd6);
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--w-base, #6e5cd6) 70%, transparent);
-}
+/* Palette comes from whichever maker FloatingActions assigns via paletteStyle
+   on an ancestor — Olly (design & customisation) is already the studio's
+   "tell me what you need, I'll guide you" voice. */
 
 .panel {
   position: fixed;
   right: 20px;
-  bottom: 172px;
+  bottom: 104px;
   z-index: var(--z-sticky);
   width: min(23rem, calc(100vw - 2.5rem));
   max-height: min(34rem, calc(100vh - 11rem));
@@ -251,15 +234,10 @@
 }
 
 @media (max-width: 480px) {
-  .launcher {
-    right: 20px;
-    bottom: 92px;
-  }
-
   .panel {
     right: 12px;
     left: 12px;
     width: auto;
-    bottom: 154px;
+    bottom: 82px;
   }
 }
